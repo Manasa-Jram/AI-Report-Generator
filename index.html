@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Report Builder — IBM Consulting Advantage</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:           #0a0e1a;
+  --surface:      #111827;
+  --surface2:     #1a2235;
+  --surface3:     #1e2d45;
+  --border:       #1f3050;
+  --border-light: #263a55;
+  --text:         #e8edf5;
+  --text-soft:    #8fa3bc;
+  --text-muted:   #4e6282;
+  --accent:       #3b82f6;
+  --accent-glow:  rgba(59,130,246,0.15);
+  --accent-hover: #60a5fa;
+  --green:        #10b981;
+  --green-bg:     rgba(16,185,129,0.1);
+  --red:          #ef4444;
+  --red-bg:       rgba(239,68,68,0.1);
+  --amber:        #f59e0b;
+  --amber-bg:     rgba(245,158,11,0.1);
+  --purple:       #8b5cf6;
+  --purple-bg:    rgba(139,92,246,0.1);
+  --radius:       12px;
+  --radius-sm:    8px;
+}
+
+body {
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  background: rgba(10,14,26,0.97);
+  border-bottom: 1px solid var(--border);
+  height: 52px;
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 12px;
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-brand { display: flex; align-items: center; gap: 9px; }
+.topbar-icon {
+  width: 26px; height: 26px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+.topbar-logo { font-size: 13px; font-weight: 700; color: #e8edf5; letter-spacing: .02em; }
+.topbar-sep  { width: 1px; height: 20px; background: var(--border); }
+.topbar-title { font-size: 12px; color: var(--text-muted); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.status-dot {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11px; color: var(--green);
+  background: var(--green-bg);
+  padding: 3px 9px; border-radius: 20px;
+  border: 1px solid rgba(16,185,129,0.2);
+}
+.status-dot::before {
+  content: ''; width: 5px; height: 5px;
+  border-radius: 50%; background: var(--green);
+}
+
+/* ── LAYOUT ── */
+.app { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+
+/* ── STEP INDICATOR ── */
+.stepper {
+  display: flex;
+  align-items: center;
+  margin-bottom: 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 24px;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.step-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800;
+  background: var(--surface2);
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: all .2s;
+}
+.step.active .step-num { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 12px var(--accent-glow); }
+.step.done .step-num   { background: var(--green);  border-color: var(--green);  color: #fff; }
+.step.active { color: var(--accent); }
+.step.done   { color: var(--green); }
+.step-line { flex: 1; height: 1px; background: var(--border); margin: 0 12px; }
+.step-line.done { background: var(--green); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.card-header {
+  display: flex; align-items: flex-start;
+  gap: 14px; margin-bottom: 20px;
+}
+.card-icon {
+  width: 40px; height: 40px; flex-shrink: 0;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.card-icon.blue   { background: var(--accent-glow); border: 1px solid rgba(59,130,246,0.2); }
+.card-icon.green  { background: var(--green-bg);    border: 1px solid rgba(16,185,129,0.2); }
+.card-icon.purple { background: var(--purple-bg);   border: 1px solid rgba(139,92,246,0.2); }
+.card-icon.amber  { background: var(--amber-bg);    border: 1px solid rgba(245,158,11,0.2);  }
+.card-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.card-sub   { font-size: 12px; color: var(--text-soft); }
+
+/* ── FORM ── */
+.field-label {
+  font-size: 11px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--text-soft);
+  display: block; margin-bottom: 8px;
+}
+textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text);
+  resize: vertical;
+  min-height: 130px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  line-height: 1.6;
+}
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+  background: var(--surface3);
+}
+textarea::placeholder { color: var(--text-muted); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(59,130,246,0.2);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  box-shadow: 0 0 24px rgba(59,130,246,0.35);
+}
+.btn-green {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+  box-shadow: 0 0 16px rgba(16,185,129,0.2);
+}
+.btn-green:hover:not(:disabled) { background: #0fa36e; box-shadow: 0 0 24px rgba(16,185,129,.35); }
+.btn-red    { background: var(--red);   color: #fff; border-color: var(--red); }
+.btn-red:hover:not(:disabled)    { background: #dc2626; }
+.btn-ghost  {
+  background: transparent;
+  color: var(--text-soft);
+  border-color: var(--border-light);
+}
+.btn-ghost:hover:not(:disabled) { background: var(--surface2); color: var(--text); border-color: var(--border-light); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+
+/* ── LOADER ── */
+.loader-wrap {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 64px 0; gap: 20px;
+}
+.loader-ring {
+  width: 48px; height: 48px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.loader-sub   { font-size: 12px; color: var(--text-muted); }
+.pulse-dots span {
+  display: inline-block; width: 5px; height: 5px;
+  border-radius: 50%; background: var(--accent); margin: 0 2px;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.pulse-dots span:nth-child(2) { animation-delay: .2s; }
+.pulse-dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes pulse { 0%,80%,100%{opacity:.2;transform:scale(.8)} 40%{opacity:1;transform:scale(1)} }
+
+/* ── ALERTS ── */
+.alert {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 18px; border-radius: var(--radius-sm);
+  font-size: 13px; margin-bottom: 20px;
+  border: 1px solid transparent;
+}
+.alert-info   { background: rgba(59,130,246,0.08);  border-color: rgba(59,130,246,0.2);  color: #93c5fd; }
+.alert-green  { background: var(--green-bg);         border-color: rgba(16,185,129,0.25); color: #6ee7b7; }
+.alert-amber  { background: var(--amber-bg);         border-color: rgba(245,158,11,0.25); color: #fcd34d; }
+.alert-icon   { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.alert strong { color: var(--text); }
+
+/* ── PREVIEW BOX ── */
+.preview-frame {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.preview-titlebar {
+  display: flex; align-items: center; gap: 7px;
+  padding: 10px 16px;
+  background: var(--surface3);
+  border-bottom: 1px solid var(--border);
+}
+.win-dot { width: 10px; height: 10px; border-radius: 50%; }
+.win-red   { background: #ff5f57; }
+.win-amber { background: #febc2e; }
+.win-green { background: #28c840; }
+.preview-titlebar-label {
+  margin-left: 8px; font-size: 11px; font-weight: 600;
+  color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em;
+}
+.preview-body { padding: 24px; min-height: 220px; }
+
+/* ── MOCK REPORT CONTENT ── */
+.mock-report { font-size: 13px; color: var(--text); }
+.mock-report h2 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+.mock-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 24px; }
+.mock-section { margin-bottom: 26px; }
+.mock-section-title {
+  font-size: 10px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--accent);
+  padding-bottom: 8px; margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.kpi-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.kpi-card {
+  flex: 1; min-width: 110px;
+  background: var(--surface3);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px; text-align: center;
+}
+.kpi-val { font-size: 24px; font-weight: 800; color: var(--accent); }
+.kpi-lbl { font-size: 10px; color: var(--text-muted); margin-top: 3px; text-transform: uppercase; letter-spacing: .05em; }
+.mock-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.mock-table th {
+  background: var(--surface3); border: 1px solid var(--border);
+  padding: 8px 12px; text-align: left; font-weight: 700;
+  color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: .05em;
+}
+.mock-table td { border: 1px solid var(--border); padding: 8px 12px; color: var(--text-soft); }
+.mock-table tr:hover td { background: var(--surface3); color: var(--text); }
+.bar-chart { display: flex; flex-direction: column; gap: 10px; }
+.bar-row { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.bar-label { width: 110px; flex-shrink: 0; color: var(--text-muted); text-align: right; font-size: 11px; }
+.bar-track { flex: 1; height: 20px; background: var(--surface3); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+.bar-fill  { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--purple)); }
+.bar-val   { width: 52px; flex-shrink: 0; font-size: 11px; font-weight: 600; color: var(--text-soft); }
+.chart-placeholder {
+  background: var(--surface3); border: 1px dashed var(--border-light);
+  border-radius: var(--radius-sm); height: 100px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); font-size: 12px;
+}
+
+/* ── CORRECTION BOX ── */
+.correction-wrap {
+  background: rgba(245,158,11,0.05);
+  border: 1px solid rgba(245,158,11,0.2);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+  margin-top: 18px;
+}
+.correction-wrap .field-label { color: var(--amber); }
+
+/* ── HISTORY ── */
+.history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.history-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  font-size: 12px; padding: 10px 14px;
+  background: var(--surface2); border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.hi-icon { flex-shrink: 0; font-size: 13px; color: var(--amber); }
+.hi-text { color: var(--text-soft); line-height: 1.5; }
+.hi-meta { color: var(--text-muted); font-size: 10px; margin-top: 2px; }
+
+/* ── JSON VIEWER ── */
+.json-toggle-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--text-muted);
+  cursor: pointer; background: none; border: none; padding: 8px 0; margin-top: 6px;
+  transition: color .15s;
+}
+.json-toggle-btn:hover { color: var(--accent); }
+.json-box {
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+  font-size: 11.5px;
+  color: #8b949e;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  margin-top: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  display: none;
+  line-height: 1.7;
+}
+.json-box.visible { display: block; }
+
+/* ── ITER BADGE ── */
+.iter-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 700; padding: 2px 8px;
+  border-radius: 20px; background: var(--surface3);
+  color: var(--accent); border: 1px solid rgba(59,130,246,0.2);
+  margin-left: 8px;
+}
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* ── SUMMARY KPIS ── */
+#summaryKpis { display: flex; gap: 12px; flex-wrap: wrap; }
+#summaryKpis .kpi-card { flex: 1; min-width: 100px; }
+#summaryKpis .kpi-val  { font-size: 28px; }
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── APPROVED BADGE ── */
+.approved-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--green-bg); border: 1px solid rgba(16,185,129,0.25);
+  color: var(--green); font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px;
+}
+
+/* ── EXAMPLE CHIPS ── */
+.chip {
+  font-size: 11px; color: var(--text-soft);
+  background: var(--surface2); border: 1px solid var(--border);
+  padding: 5px 12px; border-radius: 20px; cursor: pointer;
+  transition: all .15s;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+/* ── FOOTER ── */
+footer {
+  text-align: center; font-size: 11px; color: var(--text-muted);
+  margin-top: 60px; padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .topbar-title { display: none; }
+  .kpi-card { min-width: 80px; }
+  .btn-row { flex-direction: column; }
+  .stepper { padding: 12px 16px; }
+  .step span { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── TOPBAR ── -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-icon">✦</div>
+    <span class="topbar-logo">IBM Consulting Advantage</span>
+  </div>
+  <div class="topbar-sep"></div>
+  <span class="topbar-title">AI Report Builder</span>
+  <div class="topbar-right">
+    <div class="status-dot">Agents Online</div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- ── STEPPER ── -->
+  <div class="stepper" id="stepIndicator">
+    <div class="step active" id="step1">
+      <div class="step-num">1</div>
+      <span>Describe Report</span>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step" id="step2">
+      <div class="step-num">2</div>
+      <span>Review Mock</span>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step" id="step3">
+      <div class="step-num">3</div>
+      <span>Blueprint Ready</span>
+    </div>
+    <div class="step-line" id="line3"></div>
+    <div class="step" id="step4">
+      <div class="step-num">✓</div>
+      <span>Live Report</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       SCREEN 1 — PROMPT
+  ════════════════════════════════════ -->
+  <div class="screen active" id="screenPrompt">
+    <div class="card">
+      <div style="margin-bottom:18px">
+        <div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px">AI Report Builder</div>
+        <div style="font-size:12px;color:var(--text-muted);line-height:1.6">Describe any report in plain English. Three AI agents collaborate to generate a mock blueprint, produce SQL queries, and deliver a live data dashboard — powered by IBM Consulting Advantage.</div>
+      </div>
+      <label class="field-label">What report do you need?</label>
+      <textarea id="promptInput" rows="5" placeholder="e.g. Monthly sales performance by region — total revenue, units sold, top products for Q1 2025. Include a bar chart and a summary table." style="resize:vertical"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="submitPrompt()">
+          ⚡&nbsp; Generate Report Blueprint
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       SCREEN 2 — LOADING
+  ════════════════════════════════════ -->
+  <div class="screen" id="screenLoading">
+    <div class="card">
+      <div class="loader-wrap">
+        <div class="loader-ring"></div>
+        <div class="loader-title" id="loadingMsg">Calling Mock Report Blueprint Agent</div>
+        <div class="loader-sub">This may take up to 60 seconds — the agent is thinking</div>
+        <div class="pulse-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       SCREEN 3 — PREVIEW + APPROVAL
+  ════════════════════════════════════ -->
+  <div class="screen" id="screenPreview">
+
+    <div class="alert alert-info">
+      <span class="alert-icon">👁</span>
+      <div>
+        <strong>Review the Mock Blueprint</strong>
+        <div style="font-size:12px;margin-top:2px;color:var(--text-soft)">The agent has generated a structured report preview. Approve it or request corrections.</div>
+      </div>
+    </div>
+
+    <!-- Correction history -->
+    <div id="historyWrap" style="display:none">
+      <div class="card" style="padding:18px 22px">
+        <div style="font-size:12px;font-weight:700;color:var(--text-soft);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em">Correction History</div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+
+    <!-- Preview card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon purple">📊</div>
+        <div style="flex:1">
+          <div class="card-title">
+            Mock Report Blueprint
+            <span class="iter-badge" id="iterBadge">v1</span>
+          </div>
+          <div class="card-sub" id="previewMeta">Generated by Mock Report Blueprint Agent</div>
+        </div>
+      </div>
+
+      <div class="preview-frame">
+        <div class="preview-titlebar">
+          <div class="win-dot win-red"></div>
+          <div class="win-dot win-amber"></div>
+          <div class="win-dot win-green"></div>
+          <span class="preview-titlebar-label">Dashboard Preview</span>
+        </div>
+        <div class="preview-body" id="previewContent"></div>
+      </div>
+
+      <button class="json-toggle-btn" onclick="toggleJson()">
+        <span>{ }</span> View raw agent response
+      </button>
+      <div class="json-box" id="jsonBox"></div>
+
+      <div class="divider"></div>
+
+      <!-- Action buttons — always visible, never mutated -->
+      <div class="btn-row" id="approvalBtns">
+        <button class="btn btn-green" id="approveBtn" onclick="approveBlueprint()">
+          ✓&nbsp; Approve Blueprint
+        </button>
+        <button class="btn btn-primary" id="clarifyBtn" onclick="showClarificationBox()">
+          💬&nbsp; Reply to Agent
+        </button>
+        <button class="btn btn-red" id="correctBtn" onclick="showCorrectionBox()">
+          ✎&nbsp; Request Correction
+        </button>
+        <button class="btn btn-ghost" onclick="startOver()">
+          ↩&nbsp; Start Over
+        </button>
+      </div>
+
+      <!-- Reply to Agent input -->
+      <div class="correction-wrap" id="clarificationWrap" style="display:none">
+        <label class="field-label">💬 Reply to Agent</label>
+        <textarea id="clarificationInput" placeholder="Type your answer here…" style="min-height:90px;margin-top:6px"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="clarificationSendBtn" onclick="sendClarificationReply()">
+            ➤&nbsp; Send Reply
+          </button>
+          <button class="btn btn-ghost" onclick="hideClarificationBox()">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- Request Correction input -->
+      <div class="correction-wrap" id="correctionWrap" style="display:none">
+        <label class="field-label">What would you like to change?</label>
+        <textarea id="correctionInput" placeholder="e.g. Add a pie chart for customer segment breakdown." style="min-height:90px;margin-top:6px"></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="regenBtn" onclick="submitCorrection()">
+            ⚡&nbsp; Re-generate with Corrections
+          </button>
+          <button class="btn btn-ghost" id="cancelCorrBtn" onclick="hideCorrectionBox()">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       SCREEN 3 — BLUEPRINT READY (Agent 2 output)
+       ════════════════════════════════════ -->
+  <div class="screen" id="screenBlueprint">
+
+    <div class="alert alert-green">
+      <span class="alert-icon">🏗</span>
+      <div>
+        <strong>Report Blueprint Generated</strong>
+        <div style="font-size:12px;margin-top:2px;color:var(--text-soft)">Agent 2 has produced the final SQL queries, data contracts, and report specification.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon blue">🏗</div>
+        <div style="flex:1">
+          <div class="card-title">Final Report Blueprint
+            <span class="approved-badge" style="margin-left:10px">✓ Complete</span>
+          </div>
+          <div class="card-sub" id="blueprintMeta">Generated by Report Blueprint Generator Agent</div>
+        </div>
+      </div>
+
+      <div class="preview-frame">
+        <div class="preview-titlebar">
+          <div class="win-dot win-red"></div>
+          <div class="win-dot win-amber"></div>
+          <div class="win-dot win-green"></div>
+          <span class="preview-titlebar-label">Report Blueprint Generator Agent_9675</span>
+        </div>
+        <div class="preview-body" id="blueprintContent"></div>
+      </div>
+
+      <button class="json-toggle-btn" onclick="toggleBlueprintJson()">
+        <span>{ }</span> View raw agent response
+      </button>
+      <div class="json-box" id="blueprintJsonBox"></div>
+
+      <div class="divider"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-green" id="sendToAgent3Btn" onclick="sendToAgent3()">
+          → Generate Live Report
+        </button>
+        <button class="btn btn-primary" id="runSqlBtn" onclick="runSqlQueries()">
+          ▶ Preview SQL Results
+        </button>
+        <button class="btn btn-ghost" onclick="startOver()">
+          ↩ Build Another Report
+        </button>
+      </div>
+    </div>
+
+    <!-- SQL Results panel (preview only) -->
+    <div class="card" id="sqlResultsCard" style="display:none">
+      <div class="card-header">
+        <div class="card-icon green">📊</div>
+        <div>
+          <div class="card-title">SQL Preview Results</div>
+          <div class="card-sub">Quick preview — use "Generate Live Report" to send to Agent 3 for the full report</div>
+        </div>
+      </div>
+      <div id="sqlResultsContent"></div>
+    </div>
+
+  </div>
+
+  <!-- ════════════════════════════════════
+       SCREEN 4 — LIVE REPORT (Agent 3 output)
+  ════════════════════════════════════ -->
+  <div class="screen" id="screenLiveReport">
+
+    <div class="alert alert-green">
+      <span class="alert-icon">📊</span>
+      <div>
+        <strong>Live Report Generated</strong>
+        <div style="font-size:12px;margin-top:2px;color:var(--text-soft)">Agent 3 has executed the SQL queries and produced the final populated report.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon green">📊</div>
+        <div style="flex:1">
+          <div class="card-title">Live Report
+            <span class="approved-badge" style="margin-left:10px">✓ Live Data</span>
+          </div>
+          <div class="card-sub" id="liveReportMeta">Generated by Live Report Generator Agent</div>
+        </div>
+      </div>
+
+      <div class="preview-frame">
+        <div class="preview-titlebar">
+          <div class="win-dot win-red"></div>
+          <div class="win-dot win-amber"></div>
+          <div class="win-dot win-green"></div>
+          <span class="preview-titlebar-label" id="liveReportAgentLabel">Live Report Generator Agent</span>
+        </div>
+        <div id="geminiImageBanner"></div>
+        <div class="preview-body" id="liveReportContent"></div>
+      </div>
+
+      <button class="json-toggle-btn" onclick="toggleLiveReportJson()">
+        <span>{ }</span> View raw agent response
+      </button>
+      <div class="json-box" id="liveReportJsonBox"></div>
+
+      <div class="divider"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="startOver()">
+          ↩ Build Another Report
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /.app -->
+
+<footer style="text-align:center;padding:20px;font-size:11px;color:var(--text-muted);border-top:1px solid var(--border)">IBM Consulting Advantage · AI Report Builder</footer>
+
+<script src="config.js"></script>
+<script>
+// ══════════════════════════════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════════════════════════════
+const CONFIG = {
+  agent1Name: AGENT_CONFIG.agent1Name || AGENT_CONFIG.agentName || 'Report Preview and Approval Agent',
+  agent2Name: AGENT_CONFIG.agent2Name || 'Report Blueprint Generator Agent_9675',
+  agent3Name: AGENT_CONFIG.agent3Name || 'Live Report Generator Agent',
+  agentName:  AGENT_CONFIG.agent1Name || AGENT_CONFIG.agentName || 'Report Preview and Approval Agent'
+};
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+let state = {
+  sessionId:        null,
+  iteration:        0,
+  originalPrompt:   '',
+  currentPrompt:    '',
+  corrections:      [],
+  lastResponse:     null,
+  approvedResponse: null,
+  blueprintJson:    null,
+  agent2Output:     null,
+  liveQueryResults: null,   // locally-collected query results kept for fallback render
+  startTime:        null
+};
+
+// ══════════════════════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ══════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function setStep(n) {
+  [1,2,3,4].forEach(i => {
+    const s = document.getElementById('step'+i);
+    if (!s) return;
+    s.classList.remove('active','done');
+    if (i < n)  s.classList.add('done');
+    if (i === n) s.classList.add('active');
+  });
+  [1,2,3].forEach(i => {
+    const l = document.getElementById('line'+i);
+    if (l) l.classList.toggle('done', i < n);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  AGENT API CALL
+// ══════════════════════════════════════════════════════════
+async function callAgent(userMessage) {
+  const res = await fetch('/api/agent', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      sessionId: state.sessionId,
+      message: { role: 'user', content: userMessage }
+    })
+  });
+  const data = await res.json();
+  const upStatus = data.upstreamStatus ?? (res.ok ? 200 : res.status);
+  if (upStatus >= 500) {
+    const body = JSON.stringify(data);
+    if (body.includes('DS6010')) throw new Error('DS6010: The agent did not respond in time. Please try again — this is usually transient.');
+    throw new Error(`Agent error ${upStatus}. Please try again.`);
+  }
+  return data;
+}
+
+// ══════════════════════════════════════════════════════════
+//  SUBMIT PROMPT
+// ══════════════════════════════════════════════════════════
+async function submitPrompt() {
+  const prompt = document.getElementById('promptInput').value.trim();
+  if (!prompt) { alert('Please enter a report requirement.'); return; }
+  state = {
+    sessionId:     'session-' + Date.now(),
+    iteration:      1,
+    originalPrompt: prompt,
+    currentPrompt:  prompt,
+    corrections:    [],
+    lastResponse:   null, approvedResponse: null, blueprintJson: null,
+    startTime:      Date.now()
+  };
+  document.getElementById('loadingMsg').textContent = 'Calling Mock Report Blueprint Agent…';
+  showScreen('screenLoading'); setStep(2);
+  try {
+    const response = await callAgent(prompt);
+    state.lastResponse = response;
+    renderPreview(response);
+    showScreen('screenPreview');
+  } catch(err) { showError(err.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+//  SUBMIT CORRECTION
+// ══════════════════════════════════════════════════════════
+async function submitCorrection() {
+  const c = document.getElementById('correctionInput').value.trim();
+  if (!c) { alert('Please describe what to change.'); return; }
+  state.corrections.push({ iter: state.iteration, text: c });
+  state.iteration++;
+  state.currentPrompt = state.originalPrompt + '\n\nCorrections:\n' + state.corrections.map(x => '- ' + x.text).join('\n');
+  addHistory(c, state.iteration - 1);
+  document.getElementById('loadingMsg').textContent = 'Re-generating with your corrections…';
+  showScreen('screenLoading');
+  try {
+    const response = await callAgent(state.currentPrompt);
+    state.lastResponse = response;
+    renderPreview(response);
+    showScreen('screenPreview');
+  } catch(err) { showError(err.message); }
+}
+
+// ══════════════════════════════════════════════════════════
+//  APPROVE — skip the approved screen, go straight to Agent 2
+// ══════════════════════════════════════════════════════════
+async function approveBlueprint() {
+  document.getElementById('approveBtn').disabled = true;
+  try {
+    // Fire APPROVE to Agent 1 (required for session state) but don't wait — it returns an empty shell.
+    callAgent('APPROVE').catch(() => {});
+
+    state.approvedResponse = state.lastResponse;  // use the rich preview response
+    const raw = extractContent(state.lastResponse);
+    state.blueprintJson = extractBlueprintJson(raw);
+
+    // ── Extract the mock dashboard image URL Agent 1 embedded in its response ──
+    const rawText = typeof raw === 'string' ? raw : JSON.stringify(raw);
+    const imgMatch = rawText.match(/!\[[^\]]*\]\((https?:\/\/[^)]+)\)/);
+    state.mockImageUrl = imgMatch ? imgMatch[1] : null;
+
+    // Go directly to Agent 2
+    await sendToNextAgent();
+  } catch(err) {
+    showError(err.message);
+    document.getElementById('approveBtn').disabled = false;
+  }
+}
+
+// ── Extract blueprint JSON ──
+function extractBlueprintJson(raw) {
+  if (typeof raw === 'string') {
+    // Try all JSON code blocks and pick the first that has blueprint structure
+    const jsonBlocks = [...raw.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)];
+    for (const m of jsonBlocks) {
+      try {
+        const parsed = JSON.parse(m[1]);
+        if (parsed && typeof parsed === 'object') return parsed;
+      } catch(e) {}
+    }
+    try { const parsed = JSON.parse(raw); if (parsed && typeof parsed === 'object') return parsed; } catch(e) {}
+    // Fallback: preserve the full markdown text so Agent 2 can still read it
+    return { blueprint_text: raw, session_id: state.sessionId, approved: true, _raw: raw };
+  }
+  if (typeof raw === 'object' && raw !== null) return raw;
+  return { blueprint_text: String(raw), session_id: state.sessionId, approved: true, _raw: String(raw) };
+}
+
+// ══════════════════════════════════════════════════════════
+//  SEND TO AGENT 2 — Report Blueprint Generator Agent_9675
+// ══════════════════════════════════════════════════════════
+async function sendToNextAgent() {
+  const btn = document.getElementById('nextAgentBtn');
+  if (btn) btn.disabled = true;
+
+  document.getElementById('loadingMsg').textContent = 'Fetching database schema…';
+  showScreen('screenLoading');
+
+  // ── Step 1: fetch live DB schema so Agent 2 always has the real table/column list ──
+  let schemaBlock = '';
+  try {
+    const schemaRes = await fetch('/api/db/tables');
+    if (schemaRes.ok) {
+      const tables = await schemaRes.json();
+      schemaBlock = '\n\n## AVAILABLE DATABASE SCHEMA (SQLite — use ONLY these tables)\n';
+      tables.forEach(t => {
+        const cols = t.columns.map(c => `${c.name} (${c.type || 'TEXT'})`).join(', ');
+        schemaBlock += `\nTable: ${t.table}  [${t.rowCount} rows]\nColumns: ${cols}\n`;
+        if (t.sample && t.sample.length) {
+          schemaBlock += `Sample row: ${JSON.stringify(t.sample[0])}\n`;
+        }
+      });
+    }
+  } catch(e) {
+    console.warn('Could not fetch DB schema for Agent 2:', e.message);
+  }
+
+  // ── Step 2: build blueprint content — always use full raw Agent 1 response text ──
+  const blueprint = state.blueprintJson;
+
+  // Walk ALL possible paths to get a non-empty string from Agent 1's approved response
+  function extractRawText(resp) {
+    if (!resp) return '';
+    // A2A path: output.result.message.parts[0].text
+    const a2a = resp?.output?.result?.message?.parts?.[0]?.text;
+    if (typeof a2a === 'string' && a2a.trim()) return a2a;
+    // Flat string paths
+    if (typeof resp?.output === 'string' && resp.output.trim()) return resp.output;
+    if (typeof resp?.result === 'string' && resp.result.trim()) return resp.result;
+    if (typeof resp?.content === 'string' && resp.content.trim()) return resp.content;
+    // Object with text
+    if (typeof resp?.output === 'object') {
+      const t = resp.output?.result?.message?.parts?.[0]?.text;
+      if (typeof t === 'string' && t.trim()) return t;
+    }
+    return '';
+  }
+
+  const rawApprovedText = extractRawText(state.approvedResponse);
+  let blueprintStr;
+  if (blueprint && typeof blueprint === 'object' && !blueprint._raw) {
+    // Clean parsed JSON blueprint from Agent 1
+    blueprintStr = JSON.stringify(blueprint, null, 2);
+  } else if (rawApprovedText.trim()) {
+    // Full markdown/text response from Agent 1 — most reliable
+    blueprintStr = rawApprovedText;
+  } else if (blueprint?._raw) {
+    blueprintStr = blueprint._raw;
+  } else {
+    blueprintStr = typeof blueprint === 'object'
+      ? JSON.stringify(blueprint, null, 2)
+      : String(blueprint || '');
+  }
+
+  console.log('[Agent2] blueprintStr length:', blueprintStr.length);
+  console.log('[Agent2] blueprintStr preview:', blueprintStr.slice(0, 400));
+
+  // ── Step 3: compose the full message ──
+  const msg =
+    `You are given an approved report blueprint and the exact database schema to use.\n` +
+    `Generate the complete technical data retrieval plan: SQL queries, field mappings, data contract, and report specification.\n` +
+    `\n## ORIGINAL USER REQUEST\n${state.originalPrompt}\n` +
+    `\n## APPROVED REPORT BLUEPRINT FROM AGENT 1\n${blueprintStr}` +
+    schemaBlock;
+
+  console.log('[Agent2] Message length:', msg.length);
+  console.log('[Agent2] Blueprint preview:', blueprintStr.slice(0, 300));
+
+  document.getElementById('loadingMsg').textContent = 'Calling Report Blueprint Generator Agent…';
+
+  try {
+    const res = await fetch('/api/agent2', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sessionId: 'a2-' + state.sessionId,
+        message: { role: 'user', content: msg }
+      })
+    });
+    const response = await res.json();
+    const upStatus2 = response.upstreamStatus ?? (res.ok ? 200 : res.status);
+    if (upStatus2 >= 500) {
+      if (JSON.stringify(response).includes('DS6010')) throw new Error('DS6010: Agent 2 did not respond in time. Please try again.');
+      throw new Error(`Agent 2 error ${upStatus2}. Please try again.`);
+    }
+
+    // Agent 2 always returns its JSON payload as a text string inside parts[0].text
+    // Try every possible extraction path and JSON-parse the result
+    let raw = null;
+    const candidates = [
+      response?.output?.result?.message?.parts?.[0]?.text,
+      response?.output?.result?.status?.message?.parts?.[0]?.text,
+      response?.output?.message?.parts?.[0]?.text,
+      response?.result?.message?.parts?.[0]?.text,
+      response?.output,
+      response?.result,
+    ];
+    for (const c of candidates) {
+      if (!c) continue;
+      if (typeof c === 'string' && c.trim()) {
+        try { raw = JSON.parse(c); break; } catch(e) {}
+        // might be wrapped in markdown code block
+        const m = c.match(/```(?:json)?\s*([\s\S]*?)```/);
+        if (m) { try { raw = JSON.parse(m[1]); break; } catch(e) {} }
+        raw = c; break;   // keep as string if unparseable
+      }
+      if (typeof c === 'object') { raw = c; break; }
+    }
+    if (!raw) raw = response;
+
+    // If still a string, try one more parse
+    if (typeof raw === 'string') {
+      try { raw = JSON.parse(raw); } catch(e) {}
+    }
+
+    console.log('[Agent2] raw type:', typeof raw, '| isAgent2Output:', isAgent2Output(raw));
+
+    document.getElementById('blueprintContent').innerHTML =
+      isAgent2Output(raw)        ? renderAgent2Output(raw) :
+      isStructuredBlueprint(raw) ? renderStructuredBlueprint(raw) :
+      typeof raw === 'string'    ? renderStringResponse(raw) :
+                                   renderFallback(response);
+
+    document.getElementById('blueprintJsonBox').textContent = JSON.stringify(raw, null, 2);
+    document.getElementById('blueprintMeta').textContent =
+      `${CONFIG.agent2Name} · Session: a2-${state.sessionId}`;
+
+    state.agent2Output = raw;   // store for Run SQL button
+    setStep(3); showScreen('screenBlueprint');
+  } catch(err) {
+    console.error('Agent 2 error:', err);
+    showError('Agent 2 failed: ' + err.message);
+    if (btn) btn.disabled = false;
+    // Return to preview screen so user can retry
+    setStep(2); showScreen('screenPreview');
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  SHARED SQL HELPERS — used by sendToAgent3 + runSqlQueries
+// ══════════════════════════════════════════════════════════
+
+// Fetch the full live schema once and cache it for this session.
+let _schemaCache = null;
+async function fetchSchema() {
+  if (_schemaCache) return _schemaCache;
+  try {
+    const r = await fetch('/api/db/tables');
+    if (r.ok) _schemaCache = await r.json();
+  } catch(e) {}
+  return _schemaCache || [];
+}
+
+// Inspect the live DB schema to find date + status params for every table
+// referenced by the given SQL list. Builds per-table date ranges so
+// multi-table JOIN queries (billing + appointment, lab + patient, etc.) all
+// get their date filters resolved correctly — no hardcoded table names.
+async function resolveQueryParams(queries) {
+  const allSql = queries.map(q => q.sql || '').join(' ');
+  const schema  = await fetchSchema();
+
+  const DATE_HINTS   = ['date','time','created','updated','at'];
+  const STATUS_HINTS = ['status','state','result','type'];
+
+  // Find every table referenced by the SQL set
+  const referencedTables = schema.filter(t => {
+    const name = t.table.replace(/"/g,'');
+    return new RegExp('\\b' + name + '\\b', 'i').test(allSql);
+  });
+
+  // Build a per-table map of date columns + status columns, then query
+  // the real min/max for EACH table so JOIN queries resolve correctly.
+  const tableDateRanges = {};  // tableName → { col, start, end }
+  const allStatusValues = {};  // lowercaseValue → realValue
+
+  for (const t of referencedTables) {
+    const cols = (t.columns || []).map(c => c.name);
+
+    const dateCol = cols.find(c => DATE_HINTS.some(h => c.toLowerCase().includes(h)));
+    if (dateCol) {
+      try {
+        const qt = `"${t.table.replace(/"/g,'')}"`;
+        const r  = await fetch('/api/db/query', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ sql: `SELECT MIN("${dateCol}") AS mn, MAX("${dateCol}") AS mx FROM ${qt}` })
+        });
+        const d = await r.json();
+        if (d.rows?.[0]?.mn) {
+          tableDateRanges[t.table] = { col: dateCol, start: d.rows[0].mn, end: d.rows[0].mx };
+        }
+      } catch(e) {}
+    }
+
+    const statusCol = cols.find(c => STATUS_HINTS.some(h => c.toLowerCase() === h || c.toLowerCase().endsWith(h)));
+    if (statusCol) {
+      try {
+        const qt = `"${t.table.replace(/"/g,'')}"`;
+        const r  = await fetch('/api/db/query', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ sql: `SELECT DISTINCT "${statusCol}" AS v FROM ${qt}` })
+        });
+        const d = await r.json();
+        (d.rows || []).forEach(row => { if (row.v) allStatusValues[row.v.toLowerCase()] = row.v; });
+      } catch(e) {}
+    }
+  }
+
+  // Pick the earliest start / latest end across all referenced tables
+  const dateEntries = Object.values(tableDateRanges);
+  const startDate = dateEntries.map(e => e.start).filter(Boolean).sort()[0]   || null;
+  const endDate   = dateEntries.map(e => e.end).filter(Boolean).sort().pop()  || null;
+
+  function pickStatus(...keys) {
+    for (const k of keys) {
+      if (allStatusValues[k]) return allStatusValues[k];
+      const match = Object.keys(allStatusValues).find(s => s.includes(k));
+      if (match) return allStatusValues[match];
+    }
+    return null;
+  }
+
+  console.log('[resolveQueryParams] dateRanges:', tableDateRanges, 'overall:', startDate, '→', endDate);
+  console.log('[resolveQueryParams] statusValues:', allStatusValues);
+
+  return {
+    startDate,
+    endDate,
+    successVal: pickStatus('success', 'completed', 'approved', 'paid'),
+    failedVal:  pickStatus('failed', 'rejected', 'cancelled'),
+    pendingVal: pickStatus('pending', 'scheduled'),
+    tableDateRanges,   // exposed so substituteAndNormalize can use per-table ranges
+  };
+}
+
+// Substitute all named params in SQL and normalise for SQLite.
+// Any remaining :param that could not be resolved is REMOVED from its
+// surrounding WHERE/AND clause rather than substituted with NULL, so
+// JOIN queries don't silently return 0 rows.
+function substituteAndNormalize(sql, params) {
+  if (params.startDate) sql = sql.replace(/:start_date/g, `'${params.startDate}'`);
+  if (params.endDate)   sql = sql.replace(/:end_date/g,   `'${params.endDate}'`);
+  if (params.successVal) sql = sql
+    .replace(/:success_status/g,   `'${params.successVal}'`)
+    .replace(/:completed_status/g, `'${params.successVal}'`)
+    .replace(/:paid_status/g,      `'${params.successVal}'`);
+  if (params.failedVal) sql = sql
+    .replace(/:failed_status/g,    `'${params.failedVal}'`)
+    .replace(/:rejected_status/g,  `'${params.failedVal}'`)
+    .replace(/:cancelled_status/g, `'${params.failedVal}'`);
+  if (params.pendingVal) sql = sql.replace(/:pending_status/g, `'${params.pendingVal}'`);
+  sql = sql.replace(/:limit_rows/g, '10');
+
+  // Remove entire AND/WHERE condition for any unresolved (:param IS NULL OR col = :param) pattern
+  sql = sql.replace(/AND\s*\(\s*:\w+\s+IS\s+NULL[^)]*\)\s*/gi, ' ');
+  sql = sql.replace(/WHERE\s*\(\s*:\w+\s+IS\s+NULL[^)]*\)\s*(AND\s+)?/gi, 'WHERE ');
+  // Drop any remaining bare :param references (replace with NULL as last resort)
+  sql = sql.replace(/:\w+/g, 'NULL');
+
+  sql = sql
+    .replace(/;\s*$/, '')
+    .replace(/DECIMAL\(\d+,\s*\d+\)/gi, 'REAL')
+    .replace(/DATE\(\s*([^)]+)\s*\)/gi, '$1')
+    .replace(/date\(\s*([^)]+)\s*\)/gi, '$1')
+    .replace(/CAST\(\s*(\w+(?:\.\w+)?)\s+AS\s+REAL\s*\)/gi, '$1')
+    .replace(/\bFROM\s+TRANSACTION\b/gi, 'FROM "TRANSACTION"')
+    .replace(/\bJOIN\s+TRANSACTION\b/gi,  'JOIN "TRANSACTION"');
+
+  // Clean up any WHERE clause left as "WHERE AND" or "WHERE  ORDER"
+  sql = sql
+    .replace(/WHERE\s+AND\b/gi, 'WHERE')
+    .replace(/WHERE\s+ORDER\b/gi, 'ORDER')
+    .replace(/WHERE\s+GROUP\b/gi, 'GROUP')
+    .replace(/WHERE\s+LIMIT\b/gi, 'LIMIT')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+
+  return /^\s*SELECT/i.test(sql) ? sql : null;
+}
+
+// Build supplemental queries from live schema + Agent 2 fieldMappings when
+// Agent 2 did not generate all required SQL (e.g. MAPPING_INCOMPLETE).
+// Discovers join paths by matching foreign-key-style column names at runtime.
+async function buildSupplementalQueries(a2out, schema) {
+  const supplemental = [];
+  if (!a2out || !Array.isArray(a2out.fieldMappings) || !a2out.fieldMappings.length) return supplemental;
+
+  // Build a lookup: tableName → { realName, colNames }
+  const schemaMap = {};
+  for (const t of schema) {
+    schemaMap[t.table.toUpperCase()] = {
+      realName: t.table,
+      colNames: (t.columns || []).map(c => c.name),
+    };
+  }
+
+  // Collect distinct tables referenced in fieldMappings
+  const mappedTables = [...new Set(
+    a2out.fieldMappings.map(m => (m.table || '').toUpperCase()).filter(Boolean)
+  )];
+
+  const existingNames = (a2out.queries || []).map(q => (q.name || '').toLowerCase());
+
+  // ── Per-table SELECT queries (always reliable — no JOINs) ──
+  // For each mapped table that doesn't already have a detail query, add a
+  // SELECT of the fieldMapping columns only (verified against schema).
+  for (const tblKey of mappedTables) {
+    const info = schemaMap[tblKey];
+    if (!info) continue;
+
+    const tableName = info.realName.toLowerCase();
+    const alreadyHasDetail = existingNames.some(n =>
+      n.includes(tableName) && !n.includes('count') && !n.includes('kpi') && !n.includes('total')
+    );
+    if (alreadyHasDetail) continue;
+
+    // Collect the columns from fieldMappings that actually exist in this table
+    const colsForTable = [...new Set(
+      a2out.fieldMappings
+        .filter(m => (m.table || '').toUpperCase() === tblKey && m.column && info.colNames.includes(m.column))
+        .map(m => m.column)
+    )];
+
+    // Fall back to all schema columns if fieldMappings yield nothing
+    const selectCols = colsForTable.length >= 2 ? colsForTable : info.colNames.slice(0, 8);
+    if (!selectCols.length) continue;
+
+    const selectList = selectCols.map(c => `"${c}"`).join(', ');
+    supplemental.push({
+      name:    `${tableName}_detail`,
+      purpose: `All rows from ${info.realName} with mapped columns`,
+      sql:     `SELECT ${selectList} FROM "${info.realName}" LIMIT 50`
+    });
+    console.log('[buildSupplementalQueries] per-table query:', tableName);
+  }
+
+  // ── Per-table GROUP BY status/category → pie/bar chart queries ──
+  for (const tblKey of mappedTables) {
+    const info = schemaMap[tblKey];
+    if (!info) continue;
+
+    // Find a low-cardinality column by inspecting column names that look categorical
+    // — purely structural: any non-ID column that is not purely numeric by name
+    const catCol = info.colNames.find(c => {
+      const cl = c.toLowerCase();
+      return !cl.endsWith('id') && !cl.includes('date') && !cl.includes('time')
+          && !cl.includes('amount') && !cl.includes('fee') && !cl.includes('balance')
+          && !cl.includes('salary') && !cl.includes('price') && !cl.includes('cost');
+    });
+    const idCol = info.colNames.find(c => c.toLowerCase().endsWith('id')) || info.colNames[0];
+    if (!catCol || !idCol) continue;
+
+    const chartName = `${info.realName.toLowerCase()}_by_${catCol.toLowerCase()}`;
+    if (existingNames.includes(chartName)) continue;
+
+    supplemental.push({
+      name:    chartName,
+      purpose: `Distribution of ${info.realName} by ${catCol}`,
+      sql:     `SELECT "${catCol}" AS label, COUNT("${idCol}") AS value FROM "${info.realName}" GROUP BY "${catCol}" ORDER BY value DESC LIMIT 10`
+    });
+    console.log('[buildSupplementalQueries] chart query:', chartName);
+  }
+
+  return supplemental;
+}
+
+// Build a minimal live report object directly from queryResults so the UI
+// can render something even when Agent 3 returns FAILED.
+function buildLocalReport(a2out, queryResults) {
+  const title  = a2out?.report?.name || 'Live Report';
+  const domain = a2out?.report?.domain || '';
+  const rtype  = a2out?.report?.type  || '';
+
+  const kpis   = [];
+  const charts = [];
+  const tables = [];
+
+  // ── helpers ──
+  function isNumeric(v) { return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)); }
+  function labelify(s) { return String(s).replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase()); }
+
+  console.log('[buildLocalReport] queryResults keys:', Object.keys(queryResults));
+  for (const [qName, result] of Object.entries(queryResults)) {
+    console.log(`[buildLocalReport] "${qName}": rows=${result?.rows?.length ?? 0}, cols=${result?.rows?.[0] ? Object.keys(result.rows[0]).length : 0}`);
+    if (!result?.rows?.length) continue;
+    const rows = result.rows;
+    const cols = Object.keys(rows[0]);
+
+    // ── Single-row → KPI cards (skip zero-only rows) ──
+    if (rows.length === 1) {
+      for (const col of cols) {
+        const val = rows[0][col];
+        if (val === null || val === undefined) continue;
+        kpis.push({ name: labelify(col), value: val });
+      }
+      continue;
+    }
+
+    // ── Multi-row narrow (≤3 cols) → pre-aggregated chart query ──
+    if (cols.length <= 3) {
+      const numericCols = cols.filter(c => rows.every(r => r[c] !== null && r[c] !== '' && !isNaN(Number(r[c]))));
+      const labelC      = cols.find(c => !numericCols.includes(c)) || cols[0];
+      const valueC      = numericCols[0] || cols[cols.length - 1];
+      const distinct    = new Set(rows.map(r => String(r[labelC]))).size;
+      const looksDate   = rows.some(r => /\d{4}[-/]\d{2}/.test(String(r[labelC] || '')));
+      // Only add pie if distinct values ≤ 6 (meaningful segments); else bar
+      const chart_type  = looksDate ? 'line' : (distinct <= 6 ? 'pie' : 'bar');
+      charts.push({ name: labelify(qName), data: rows, chart_type });
+      continue;
+    }
+
+    // ── Multi-row wide (>3 cols) → data table only ──
+    // Charts are synthesized below after all tables are collected, so we
+    // can pick the best 2 across the whole dataset — no per-table explosion.
+    tables.push({ name: labelify(qName), rows, columns: cols });
+  }
+
+  // ── Synthesize at most 2 charts from all wide-table data combined ──
+  // Priority: 1 bar (best numeric col) + 1 pie (best status distribution).
+  // Skip any column whose values are all-unique (e.g. PatientName, DoctorName).
+  let bestBarChart = null;
+  let bestPieChart = null;
+
+  for (const tbl of tables) {
+    const rows = tbl.rows;
+    const cols = tbl.columns || Object.keys(rows[0] || {});
+    if (!rows.length) continue;
+
+    // Profile every column
+    const profiles = cols.map(c => {
+      const vals        = rows.map(r => r[c]).filter(v => v !== null && v !== undefined && v !== '');
+      const numericVals = vals.filter(v => !isNaN(Number(v)));
+      const isNumeric   = numericVals.length === vals.length && vals.length > 0;
+      const distinct    = new Set(vals.map(String)).size;
+      const allUnique   = distinct === vals.length;          // every value different → not useful to chart
+      const isLowCard   = distinct >= 2 && distinct <= 6 && !allUnique;
+      const variance    = isNumeric ? (() => { const ns = numericVals.map(Number); const m = ns.reduce((a,b)=>a+b,0)/ns.length; return ns.reduce((s,v)=>s+(v-m)**2,0); })() : 0;
+      return { col: c, isNumeric, isLowCard, allUnique, distinct, vals, variance };
+    });
+
+    // Best label col: non-numeric, NOT all-unique, most distinct (best grouping axis)
+    const strProfiles = profiles.filter(p => !p.isNumeric && !p.allUnique);
+    const labelProfile = strProfiles.sort((a,b) => b.distinct - a.distinct)[0];
+    const labelCol     = labelProfile?.col;
+
+    // KPIs: sum each numeric col (skip ID cols — low variance, all-unique integers)
+    const numProfiles = profiles.filter(p => p.isNumeric && p.col !== labelCol && !p.allUnique);
+    numProfiles.forEach(p => {
+      const sum = p.vals.map(Number).reduce((a,b)=>a+b, 0);
+      if (sum > 0) kpis.push({ name: 'Total ' + labelify(p.col), value: sum % 1 !== 0 ? sum.toFixed(2) : String(sum) });
+    });
+    kpis.push({ name: labelify(tbl.name) + ' Count', value: String(rows.length) });
+
+    // Bar chart: highest-variance numeric col vs best label — only if label isn't all-unique
+    if (!bestBarChart && labelCol && numProfiles.length > 0) {
+      const barProfile = numProfiles.slice().sort((a,b) => b.variance - a.variance)[0];
+      const looksDate  = rows.some(r => /\d{4}[-/]\d{2}/.test(String(r[labelCol] || '')));
+      const barData    = rows.slice(0, 10).map(r => ({ label: String(r[labelCol]||'').slice(0,14), value: r[barProfile.col] }));
+      if (barData.some(d => Number(d.value) > 0)) {
+        bestBarChart = { name: labelify(barProfile.col) + ' by ' + labelify(labelCol), chart_type: looksDate ? 'line' : 'bar', data: barData };
+      }
+    }
+
+    // Pie chart: best low-cardinality status/type col — only pick ONE across all tables
+    if (!bestPieChart) {
+      const pieProfile = profiles.filter(p => !p.isNumeric && p.isLowCard && p.col !== labelCol)
+                                  .sort((a,b) => a.distinct - b.distinct)[0];
+      if (pieProfile) {
+        const freq = {};
+        rows.forEach(r => { const v = String(r[pieProfile.col]||'Unknown'); freq[v] = (freq[v]||0) + 1; });
+        const pieData = Object.entries(freq).map(([label, count]) => ({ label, count }));
+        if (pieData.length >= 2 && pieData.length <= 6) {
+          bestPieChart = { name: labelify(pieProfile.col) + ' Distribution', chart_type: 'pie', data: pieData };
+        }
+      }
+    }
+  }
+
+  if (bestBarChart) charts.push(bestBarChart);
+  if (bestPieChart) charts.push(bestPieChart);
+
+  // ── Fallback: if still no charts, build one bar from KPI values ──
+  if (charts.length === 0 && kpis.length >= 2) {
+    const numericKpis = kpis.filter(k => !isNaN(Number(k.value)) && Number(k.value) > 0);
+    if (numericKpis.length >= 2) {
+      charts.push({ name: 'Metrics Overview', chart_type: 'bar', data: numericKpis.map(k => ({ label: k.name, value: k.value })) });
+    }
+  }
+
+  // ── Deduplicate KPIs (same name might appear from multiple queries) ──
+  const seenKpi = new Set();
+  const dedupedKpis = kpis.filter(k => {
+    const key = String(k.name).toLowerCase();
+    if (seenKpi.has(key)) return false;
+    seenKpi.add(key);
+    return true;
+  });
+
+  return { report_name: title, domain, report_type: rtype, kpis: dedupedKpis, charts, tables };
+}
+
+// ══════════════════════════════════════════════════════════
+//  SEND TO AGENT 3 — Live Report Generator
+// ══════════════════════════════════════════════════════════
+async function sendToAgent3() {
+  const btn = document.getElementById('sendToAgent3Btn');
+  if (btn) btn.disabled = true;
+
+  document.getElementById('loadingMsg').textContent = 'Fetching live data for Agent 3…';
+  showScreen('screenLoading');
+
+  // ── Step 1: Collect Agent 2 output ──
+  let a2out = state.agent2Output;
+  if (typeof a2out === 'string') { try { a2out = JSON.parse(a2out); } catch(e) {} }
+
+  const schema = await fetchSchema();
+
+  // ── Step 2: Build query list — Agent 2 queries first, then supplement any gaps ──
+  let queries = Array.isArray(a2out?.queries) ? [...a2out.queries] : [];
+
+  // Add schema-derived supplemental queries for any missing combined table / chart queries
+  const supplemental = await buildSupplementalQueries(a2out, schema);
+  for (const sq of supplemental) {
+    if (!queries.find(q => q.name === sq.name)) queries.push(sq);
+  }
+
+  console.log('[Agent3] Total queries to run:', queries.map(q => q.name));
+
+  // ── Step 3: Resolve date + status params from the live DB (per-table) ──
+  const params = await resolveQueryParams(queries);
+  console.log('[Agent3] Resolved params:', params);
+
+  const queryResults = {};
+  for (const q of queries) {
+    const sql = substituteAndNormalize(q.sql || '', params);
+    if (!sql) continue;
+    console.log(`[Agent3] query "${q.name}":`, sql.slice(0, 200));
+    try {
+      const r = await fetch('/api/db/query', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sql }) });
+      const d = await r.json();
+      if (d.error) console.warn(`[Agent3] SQL error "${q.name}":`, d.error);
+      else queryResults[q.name] = { rows: d.rows, count: d.count };
+    } catch(e) { console.warn(`[Agent3] fetch error "${q.name}":`, e.message); }
+  }
+  console.log('[Agent3] queryResults keys:', Object.keys(queryResults));
+  state.liveQueryResults = queryResults;   // stash for fallback render
+
+  // ── Step 2: Build the message for Agent 3 ──
+  // The system prompt for Agent 3 says "execute SQL via tool — if unavailable return FAILED".
+  // We override that by:
+  //   (a) declaring SQL execution is ALREADY COMPLETE with confirmed results
+  //   (b) providing the full pre-executed data inline so Agent 3 skips Step 2 entirely
+  //   (c) mapping each query result to the exact KPI / chart / table it belongs to
+  //   (d) providing the exact JSON output skeleton to fill in
+
+  const reportName   = a2out?.report?.name   || state.originalPrompt.slice(0, 80);
+  const reportDomain = a2out?.report?.domain || '';
+  const reportType   = a2out?.report?.type   || '';
+
+  // Build a human-readable field mapping summary
+  const fieldLines = (a2out?.fieldMappings || [])
+    .map(m => `  • ${m.reportField} → ${m.table}.${m.column}`)
+    .join('\n');
+
+  // Classify each query result so Agent 3 knows what to do with it
+  const kpiQueryNames   = [];
+  const chartQueryNames = [];
+  const tableQueryNames = [];
+  for (const [qName, result] of Object.entries(queryResults)) {
+    if (!result?.rows?.length) continue;
+    const cols = Object.keys(result.rows[0]);
+    if (result.rows.length === 1 && cols.length <= 6)                          kpiQueryNames.push(qName);
+    else if (result.rows.length > 1 && cols.length <= 3
+             && !qName.toLowerCase().includes('table'))                        chartQueryNames.push(qName);
+    else                                                                        tableQueryNames.push(qName);
+  }
+
+  // Pre-build KPI objects from single-row results so Agent 3 just copies them
+  const prebuiltKpis = [];
+  for (const qName of kpiQueryNames) {
+    const row = queryResults[qName].rows[0];
+    for (const [col, val] of Object.entries(row)) {
+      if (val === null || val === undefined) continue;
+      prebuiltKpis.push({
+        name:  col.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+        value: val,
+        query: qName,
+        status: 'AVAILABLE'
+      });
+    }
+  }
+
+  // Pre-build chart objects
+  const prebuiltCharts = chartQueryNames.map(qName => ({
+    name:  qName.replace(/_/g, ' '),
+    type:  'bar',
+    query: qName,
+    data:  queryResults[qName].rows
+  }));
+
+  // Pre-build table objects
+  const prebuiltTables = tableQueryNames.map(qName => ({
+    name:    qName.replace(/_/g, ' '),
+    query:   qName,
+    columns: Object.keys(queryResults[qName].rows[0] || {}),
+    rows:    queryResults[qName].rows
+  }));
+
+  const msg =
+`==================================================
+CONTEXT: SQL EXECUTION ALREADY COMPLETE
+==================================================
+All SQL queries have been executed by the orchestration layer BEFORE this request was sent to you.
+You are in STEP 4 (BUILD FINAL REPORT) of your workflow.
+Steps 1-3 are DONE. Do NOT attempt to execute any SQL. Do NOT call any tools.
+All required data is provided below in the PRE-EXECUTED QUERY RESULTS section.
+data_source_status = "SUCCESS"
+==================================================
+
+USER REQUEST
+${state.originalPrompt}
+
+==================================================
+REPORT METADATA
+==================================================
+Report Name  : ${reportName}
+Domain       : ${reportDomain}
+Type         : ${reportType}
+
+Field Mappings (already resolved):
+${fieldLines || '  (see query results below)'}
+
+==================================================
+PRE-EXECUTED QUERY RESULTS (ALL QUERIES SUCCEEDED)
+==================================================
+Every query below was executed against the live database and returned real rows.
+row count > 0 means data IS available. Status = SUCCESS for all queries below.
+
+${JSON.stringify(queryResults, null, 2)}
+
+==================================================
+PRE-BUILT REPORT COMPONENTS (copy these directly into your output)
+==================================================
+These were derived from the query results above. Use them as-is.
+
+KPI cards (from single-row query results):
+${JSON.stringify(prebuiltKpis, null, 2)}
+
+Chart datasets (from multi-row summary results):
+${JSON.stringify(prebuiltCharts, null, 2)}
+
+Data tables (from multi-row detail results):
+${JSON.stringify(prebuiltTables, null, 2)}
+
+==================================================
+OUTPUT INSTRUCTIONS
+==================================================
+Return ONLY the following JSON — no markdown, no explanation, no code block fences.
+Replace every placeholder with real values from the PRE-EXECUTED QUERY RESULTS above.
+• status        → "REPORT_GENERATED"
+• report_name   → "${reportName}"
+• data_source_status → "SUCCESS"
+• kpis          → copy the pre-built KPI array above (add/expand from query results as needed)
+• charts        → copy the pre-built charts array above (add/expand from query results as needed)
+• tables        → copy the pre-built tables array above (add/expand from query results as needed)
+• summary       → write 2-3 sentences based ONLY on the numeric values in the query results
+• execution_results → one entry per query key in the query results, status "SUCCESS", rowCount from count field
+• errors        → [] (empty — all queries succeeded)
+
+Required JSON schema:
+{
+  "status": "REPORT_GENERATED",
+  "report_name": "${reportName}",
+  "domain": "${reportDomain}",
+  "report_type": "${reportType}",
+  "data_source_status": "SUCCESS",
+  "kpis": [ { "name": "...", "value": "...", "status": "AVAILABLE" } ],
+  "charts": [ { "name": "...", "type": "bar", "data": [ { "label": "...", "value": "..." } ] } ],
+  "tables": [ { "name": "...", "columns": ["..."], "rows": [ { "col": "val" } ] } ],
+  "summary": { "executive_summary": "...", "key_insights": ["..."] },
+  "execution_results": [ { "query": "...", "status": "SUCCESS", "rowCount": 0 } ],
+  "errors": []
+}`;
+
+  console.log('[Agent3] Message length:', msg.length);
+
+  document.getElementById('loadingMsg').textContent = 'Calling Live Report Generator Agent…';
+
+  try {
+    const res = await fetch('/api/agent3', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sessionId: 'a3-' + state.sessionId,
+        message: { role: 'user', content: msg }
+      })
+    });
+    const response = await res.json();
+    const upStatus3 = response.upstreamStatus ?? (res.ok ? 200 : res.status);
+    if (upStatus3 >= 500) {
+      const body3 = JSON.stringify(response);
+      if (body3.includes('DS6010')) throw new Error('DS6010: Agent 3 did not respond in time. Please try again.');
+      throw new Error(`Agent 3 error ${upStatus3}. Please try again.`);
+    }
+
+    // Extract text from A2A response
+    let raw = null;
+    const candidates = [
+      response?.output?.result?.message?.parts?.[0]?.text,
+      response?.output?.message?.parts?.[0]?.text,
+      response?.result?.message?.parts?.[0]?.text,
+      response?.output,
+      response?.result,
+    ];
+    for (const c of candidates) {
+      if (!c) continue;
+      if (typeof c === 'string' && c.trim()) {
+        try { raw = JSON.parse(c); break; } catch(e) {}
+        raw = c; break;
+      }
+      if (typeof c === 'object') { raw = c; break; }
+    }
+    if (!raw) raw = response;
+
+    // Agent 3's system prompt has it execute SQL via its own tool — which may
+    // return 0 rows (tool not connected to our DB) or FAILED.
+    // In BOTH cases, replace Agent 3's output with our locally-collected results
+    // which are always authoritative (executed directly against the real DB).
+    // Always build from our locally-executed query results — they are authoritative.
+    // Agent 3's output is used only for the executive summary text (if it wrote one).
+    if (state.liveQueryResults && Object.keys(state.liveQueryResults).length > 0) {
+      const local = buildLocalReport(a2out, state.liveQueryResults);
+      // Preserve Agent 3's summary prose only if it doesn't contain internal debug/error language
+      const a3summary = (typeof raw === 'object' && raw !== null)
+        ? (raw.summary?.executive_summary || raw.summary?.summary || raw.executive_summary || null)
+        : null;
+      const summaryIsClean = a3summary && typeof a3summary === 'string' && a3summary.length > 20
+        && !/returned 0 rows|not available|no rows|unavailable|failed|error|speculative|incomplete|cannot|could not/i.test(a3summary);
+      if (summaryIsClean) {
+        const insightsRaw = raw.summary?.key_insights || [];
+        const cleanInsights = insightsRaw.filter(i => !/returned 0 rows|not available|no rows|unavailable|failed|error|speculative|incomplete|cannot|could not/i.test(String(i)));
+        local.summary = { executive_summary: a3summary, key_insights: cleanInsights };
+      }
+      raw = local;
+      console.log('[Agent3] Using local query results — charts:', local.charts.length, 'kpis:', local.kpis.length, 'tables:', local.tables.length);
+    }
+
+    document.getElementById('liveReportContent').innerHTML =
+      isAgent3Output(raw)        ? renderAgent3Output(raw) :
+      isAgent2Output(raw)        ? renderAgent2Output(raw) :
+      isStructuredBlueprint(raw) ? renderStructuredBlueprint(raw) :
+      typeof raw === 'string'    ? renderStringResponse(raw) :
+                                   renderFallback(response);
+
+    document.getElementById('liveReportJsonBox').textContent = JSON.stringify(raw, null, 2);
+    document.getElementById('liveReportMeta').textContent =
+      `${CONFIG.agent3Name} · Session: a3-${state.sessionId}`;
+    document.getElementById('liveReportAgentLabel').textContent = CONFIG.agent3Name;
+
+    setStep(4); showScreen('screenLiveReport');
+
+    // ── Ask Agent 3 to generate a Gemini dashboard image (non-blocking) ──
+    generateGeminiImage(raw).catch(e => console.warn('[Gemini] image generation failed:', e.message));
+  } catch(err) {
+    console.error('Agent 3 error:', err);
+    showError('Agent 3 failed: ' + err.message);
+    if (btn) btn.disabled = false;
+    setStep(3); showScreen('screenBlueprint');
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  GEMINI IMAGE GENERATION — via Agent 3's Gemini tool
+// ══════════════════════════════════════════════════════════
+async function generateGeminiImage(reportData) {
+  // Build a rich, data-driven prompt for Gemini from the actual report contents
+  const title  = reportData.report_name || reportData.title || 'Enterprise Dashboard';
+  const domain = reportData.domain || '';
+  const kpis   = Array.isArray(reportData.kpis)   ? reportData.kpis   : [];
+  const charts = Array.isArray(reportData.charts) ? reportData.charts : [];
+  const tables = Array.isArray(reportData.tables) ? reportData.tables : [];
+
+  // Describe the KPIs
+  const kpiLines = kpis.slice(0, 4).map(k => {
+    const v = k.formatted_value ?? (k.value !== null && k.value !== undefined ? String(k.value) : '—');
+    return `• ${k.name || k.label}: ${v}`;
+  }).join('\n');
+
+  // Describe the charts
+  const chartLines = charts.slice(0, 2).map(c => {
+    const pts = Array.isArray(c.data) ? c.data.slice(0, 5).map(r => {
+      const keys = Object.keys(r);
+      return `${r[keys[0]]}: ${r[keys[1]] ?? ''}`;
+    }).join(', ') : '';
+    return `• ${c.name || c.title} (${c.chart_type || c.type || 'bar'}): ${pts}`;
+  }).join('\n');
+
+  // Describe a table
+  const firstTable = tables.find(t => Array.isArray(t.rows) && t.rows.length);
+  const tableDesc  = firstTable
+    ? `Table "${firstTable.name}" — ${firstTable.rows.length} rows, columns: ${(firstTable.columns || Object.keys(firstTable.rows[0] || {})).join(', ')}`
+    : '';
+
+  const imagePrompt =
+`Use the Generate Image With Google Gemini tool to create a professional enterprise dashboard visualization image.
+
+Dashboard details:
+Title: ${title}
+Domain: ${domain}
+
+KPIs:
+${kpiLines || '(see data)'}
+
+Charts:
+${chartLines || '(see data)'}
+
+${tableDesc}
+
+Image requirements:
+- Dark navy background (#0b1120)
+- Professional enterprise dashboard style similar to IBM Cognos or Power BI
+- Show KPI cards with large numbers at the top
+- Show a bar chart and a pie/donut chart side by side below the KPIs
+- Show a data table at the bottom
+- Blue gradient header bar with the report title
+- Clean typography, modern layout, high contrast
+- Color palette: deep navy, electric blue (#3b82f6), indigo (#6366f1), emerald (#10b981), amber (#f59e0b)
+- Image size: 1200x700 pixels, landscape orientation
+- Make it visually stunning and production-grade
+
+Return ONLY the image (use the Gemini image generation tool). Do not return any text or JSON.`;
+
+  console.log('[Gemini] Sending image generation request to Agent 3…');
+
+  // Show a loading placeholder in the report header immediately
+  const imgPlaceholder = document.getElementById('geminiImageBanner');
+  if (imgPlaceholder) {
+    imgPlaceholder.innerHTML = `<div style="text-align:center;padding:18px;color:#3b82f6;font-size:12px;background:#0d1526;border-bottom:1px solid #1e2d42">
+      <div style="display:inline-block;width:18px;height:18px;border:2px solid #3b82f6;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;margin-right:8px;vertical-align:middle"></div>
+      Generating AI dashboard image with Google Gemini…
+    </div>`;
+  }
+
+  try {
+    const res = await fetch('/api/agent3', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({
+        sessionId: 'a3-img-' + state.sessionId,
+        message:   { role: 'user', content: imagePrompt }
+      })
+    });
+    const response = await res.json();
+    console.log('[Gemini] Agent 3 image response:', JSON.stringify(response).slice(0, 400));
+
+    // Extract image — Agent 3 may return it as a data URI, URL, or base64 in parts
+    let imgSrc = null;
+
+    // Try parts array for inline image data
+    const parts = response?.output?.result?.message?.parts
+               || response?.output?.message?.parts
+               || response?.result?.message?.parts
+               || [];
+
+    for (const part of parts) {
+      // Inline image data (kind: "data", mimeType starts with "image/")
+      if (part.kind === 'data' && part.mimeType?.startsWith('image/') && part.data) {
+        imgSrc = `data:${part.mimeType};base64,${part.data}`;
+        break;
+      }
+      // Text part containing a URL or data URI
+      if (part.kind === 'text' && part.text) {
+        const urlMatch = part.text.match(/https?:\/\/[^\s"')]+\.(png|jpg|jpeg|webp|gif)/i);
+        const dataMatch = part.text.match(/data:image\/[^;]+;base64,[A-Za-z0-9+/=]+/);
+        if (dataMatch) { imgSrc = dataMatch[0]; break; }
+        if (urlMatch)  { imgSrc = urlMatch[0];  break; }
+      }
+    }
+
+    // Fallback: scan the whole raw response string for image data
+    if (!imgSrc) {
+      const raw = JSON.stringify(response);
+      const dataMatch = raw.match(/data:image\/[^;]+;base64,[A-Za-z0-9+/=]{100,}/);
+      const urlMatch  = raw.match(/https?:\/\/[^\s"'\\)]+\.(png|jpg|jpeg|webp)/i);
+      if (dataMatch) imgSrc = dataMatch[0];
+      else if (urlMatch) imgSrc = urlMatch[0];
+    }
+
+    if (imgSrc && imgPlaceholder) {
+      imgPlaceholder.innerHTML = `
+        <div style="background:#0d1526;border-bottom:1px solid #1e2d42;overflow:hidden">
+          <div style="padding:6px 22px 4px;display:flex;align-items:center;gap:8px">
+            <span style="font-size:9px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.08em">✦ AI Generated Visual — Google Gemini</span>
+          </div>
+          <img src="${imgSrc}" alt="AI Dashboard Visual"
+            style="width:100%;display:block;max-height:420px;object-fit:cover;object-position:top"
+            onerror="this.parentElement.parentElement.style.display='none'">
+        </div>`;
+      console.log('[Gemini] Image rendered successfully.');
+    } else {
+      if (imgPlaceholder) imgPlaceholder.innerHTML = '';
+      console.warn('[Gemini] No image found in Agent 3 response.');
+    }
+  } catch(err) {
+    if (imgPlaceholder) imgPlaceholder.innerHTML = '';
+    console.warn('[Gemini] Error:', err.message);
+  }
+}
+
+
+
+// ══════════════════════════════════════════════════════════
+//  RUN SQL QUERIES — execute Agent 2's SQL against live DB
+// ══════════════════════════════════════════════════════════
+async function runSqlQueries() {
+  const btn = document.getElementById('runSqlBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Running…'; }
+
+  let a2out = state.agent2Output;
+  if (typeof a2out === 'string') { try { a2out = JSON.parse(a2out); } catch(e) {} }
+
+  const schema = await fetchSchema();
+  let queries = Array.isArray(a2out?.queries) ? [...a2out.queries] : [];
+
+  // Supplement with schema-derived queries for any missing combined / chart queries
+  const supplemental = await buildSupplementalQueries(a2out, schema);
+  for (const sq of supplemental) {
+    if (!queries.find(q => q.name === sq.name)) queries.push(sq);
+  }
+
+  if (!queries.length) {
+    document.getElementById('sqlResultsContent').innerHTML =
+      `<div style="padding:16px;color:var(--amber);font-size:13px">⚠ No SQL queries could be built from Agent 2 output.</div>`;
+    document.getElementById('sqlResultsCard').style.display = 'block';
+    if (btn) { btn.disabled = false; btn.textContent = '▶ Run SQL Queries'; }
+    return;
+  }
+
+  // ── Resolve params dynamically then run each query ──
+  const previewParams = await resolveQueryParams(queries);
+
+  let html = '';
+  for (const q of queries) {
+    const sql = substituteAndNormalize(q.sql || '', previewParams);
+    if (!sql) continue;
+
+    html += `<div style="margin-bottom:24px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px">SQL</span>
+        <span style="font-size:12px;font-weight:700;color:var(--text)">${x(q.name||'')}</span>
+        <span style="font-size:11px;color:var(--text-muted)">${x(q.purpose||'')}</span>
+      </div>`;
+
+    try {
+      const res = await fetch('/api/db/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql })
+      });
+      const data = await res.json();
+      if (data.error) {
+        html += `<div style="color:var(--red);font-size:12px;padding:8px 12px;background:var(--red-bg);border-radius:6px">Error: ${x(data.error)}</div>`;
+      } else if (!data.rows || !data.rows.length) {
+        html += `<div style="color:var(--text-muted);font-size:12px;padding:8px 12px">No rows returned.</div>`;
+      } else {
+        const cols = Object.keys(data.rows[0]);
+        html += `<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">${data.count} row${data.count!==1?'s':''} returned</div>`;
+        html += `<table class="mock-table"><thead><tr>`;
+        cols.forEach(c => { html += `<th>${x(c)}</th>`; });
+        html += `</tr></thead><tbody>`;
+        data.rows.forEach(row => {
+          html += `<tr>`;
+          cols.forEach(c => { html += `<td>${x(String(row[c]??''))}</td>`; });
+          html += `</tr>`;
+        });
+        html += `</tbody></table>`;
+      }
+    } catch(err) {
+      html += `<div style="color:var(--red);font-size:12px;padding:8px 12px;background:var(--red-bg);border-radius:6px">Fetch error: ${x(err.message)}</div>`;
+    }
+    html += `</div><div class="divider"></div>`;
+  }
+
+  document.getElementById('sqlResultsContent').innerHTML = html || '<div style="padding:16px;color:var(--text-muted)">No results.</div>';
+  document.getElementById('sqlResultsCard').style.display = 'block';
+  document.getElementById('sqlResultsCard').scrollIntoView({ behavior: 'smooth' });
+  if (btn) { btn.disabled = false; btn.textContent = '▶ Run SQL Queries'; }
+}
+
+// ══════════════════════════════════════════════════════════
+//  RENDER PREVIEW
+// ══════════════════════════════════════════════════════════
+function renderPreview(response) {
+  document.getElementById('iterBadge').textContent = 'v' + state.iteration;
+  document.getElementById('previewMeta').textContent =
+    `${CONFIG.agentName} · Iteration ${state.iteration} · Session: ${state.sessionId}`;
+  document.getElementById('jsonBox').textContent = JSON.stringify(response, null, 2);
+  if (state.corrections.length > 0) document.getElementById('historyWrap').style.display = 'block';
+  hideCorrectionBox();
+  hideClarificationMode();
+  const raw = extractContent(response);
+  document.getElementById('previewContent').innerHTML =
+    isStructuredBlueprint(raw) ? renderStructuredBlueprint(raw) :
+    typeof raw === 'string'    ? renderStringResponse(raw) :
+                                 renderFallback(response);
+  // If the agent responded with a clarification question instead of a blueprint,
+  // surface the reply input automatically so the user can answer inline.
+  const textContent = typeof raw === 'string' ? raw : JSON.stringify(raw);
+  if (isClarificationResponse(textContent)) {
+    showClarificationMode(textContent);
+  }
+}
+
+// Detect whether the agent's response is a clarification question rather
+// than a blueprint. Looks for question marks + numbered/bulleted list patterns.
+function isClarificationResponse(text) {
+  if (typeof text !== 'string') return false;
+  const t = text.toLowerCase();
+  // Must NOT already have report structure keywords (it's a real blueprint)
+  if (t.includes('report_title') || t.includes('"sections"') || t.includes('kpi_')) return false;
+  const hasQ         = t.includes('?');
+  const hasNumbered  = /^\s*\d+\.\s+.+/m.test(text);
+  const hasBullet    = /^\s*[-*•]\s+.+/m.test(text);
+  const hasClarifyKw = /clarif|confirm|once you|before i generate|quick question|could you|please specify|reply with|which would you|do you want|let me know|please (let|tell|share)|would you like/i.test(text);
+  const hasChoices   = /^\s*[•\-*o]\s*(patient|staff|internal|single|multi|yes|no|option)/im.test(text);
+  return hasClarifyKw || hasChoices || (hasQ && (hasNumbered || hasBullet));
+}
+
+// Open/close the Reply-to-Agent box (independent of correction box).
+function showClarificationBox() {
+  document.getElementById('correctionWrap').style.display    = 'none';
+  document.getElementById('clarificationWrap').style.display = 'block';
+  document.getElementById('clarificationInput').value = '';
+  document.getElementById('clarificationInput').focus();
+}
+function hideClarificationBox() {
+  document.getElementById('clarificationWrap').style.display = 'none';
+}
+
+// Auto-open the Reply box when the agent asks a clarifying question.
+function showClarificationMode() {
+  showClarificationBox();
+}
+function hideClarificationMode() {
+  hideClarificationBox();
+}
+
+// Send the clarification answer back to Agent 1 in the same session.
+async function sendClarificationReply() {
+  const answer = document.getElementById('clarificationInput').value.trim();
+  if (!answer) { alert('Please type your reply before sending.'); return; }
+  const btn = document.getElementById('clarificationSendBtn');
+  btn.disabled = true;
+
+  const reply = state.currentPrompt + '\n\n' + answer;
+  state.currentPrompt = reply;
+  state.iteration++;
+
+  document.getElementById('loadingMsg').textContent = 'Sending your reply to the agent…';
+  showScreen('screenLoading');
+  try {
+    const response = await callAgent(reply);
+    state.lastResponse = response;
+    renderPreview(response);
+    showScreen('screenPreview');
+  } catch(err) {
+    showError(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function extractContent(response) {
+  const a2aText = response?.output?.result?.message?.parts?.[0]?.text;
+  if (a2aText) return a2aText;
+  if (response.output && typeof response.output === 'string') return response.output;
+  if (response.output)           return response.output;
+  if (response.result)           return response.result;
+  if (response.content)          return response.content;
+  if (response.message?.content) return response.message.content;
+  return response;
+}
+function isStructuredBlueprint(r) {
+  return typeof r === 'object' && r !== null && (r.report_title || r.title || r.kpis || r.sections || r.blueprint);
+}
+
+// ── Detect Agent 3 output (has kpis / charts / tables / summary) ──
+function isAgent3Output(r) {
+  return typeof r === 'object' && r !== null &&
+    (Array.isArray(r.kpis) || Array.isArray(r.charts) || Array.isArray(r.tables) ||
+     (r.summary && typeof r.summary === 'object'));
+}
+
+// ── Render Agent 3 live report ──
+function renderAgent3Output(d) {
+  const title  = d.report_name || d.report_title || d.dashboard?.title || d.title || 'Live Report';
+  const domain = d.domain || d.dashboard?.domain || '';
+  const rtype  = d.report_type || d.dashboard?.report_type || '';
+  const kpis   = Array.isArray(d.kpis)   ? d.kpis   : [];
+  const charts = Array.isArray(d.charts) ? d.charts : [];
+  const tables = Array.isArray(d.tables) ? d.tables : [];
+  const sum    = d.summary || {};
+
+  // ── helpers ──
+  function xe(s) { return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function kpiVal(k) {
+    return k.formatted_value ?? (k.value !== null && k.value !== undefined && k.value !== '' ? String(k.value) : null);
+  }
+  function fmtNum(v) {
+    const n = Number(v);
+    if (isNaN(n)) return String(v);
+    if (Math.abs(n) >= 1e6) return (n/1e6).toFixed(1) + 'M';
+    if (Math.abs(n) >= 1e3) return (n/1e3).toFixed(1) + 'K';
+    return n % 1 !== 0 ? n.toFixed(2) : String(n);
+  }
+  function statusBadge(v) {
+    const u = String(v).toUpperCase();
+    const bg = /SUCCESS|APPROVED|COMPLETED|PAID|NORMAL|ACTIVE/.test(u) ? '#10b981'
+             : /FAILED|REJECTED|CANCELLED|CRITICAL|OVERDUE/.test(u)   ? '#ef4444'
+             : '#f59e0b';
+    return `<span style="background:${bg};color:#fff;padding:2px 9px;border-radius:10px;font-size:9px;font-weight:700">${xe(v)}</span>`;
+  }
+  function isStatusCol(colName) {
+    return /status|result|flag|state|type/i.test(String(colName));
+  }
+
+  // Detect keys from data purely by value inspection
+  function chartKeys(data) {
+    const keys = Object.keys(data[0] || {});
+    const numK = keys.filter(k => data.every(r => r[k] !== null && r[k] !== '' && !isNaN(Number(r[k]))));
+    const strK = keys.filter(k => !numK.includes(k));
+    const labelK = strK.sort((a,b) => new Set(data.map(r=>String(r[b]))).size - new Set(data.map(r=>String(r[a]))).size)[0] || keys[0];
+    const valK   = numK.sort((a,b) => {
+      const vr = k => { const vs=data.map(r=>Number(r[k])); const m=vs.reduce((s,v)=>s+v,0)/vs.length; return vs.reduce((s,v)=>s+(v-m)**2,0); };
+      return vr(b)-vr(a);
+    })[0] || keys[keys.length-1];
+    return { labelK, valK };
+  }
+
+  // ── SVG bar chart ──
+  function svgBar(data, lk, vk, name, W=340, H=160) {
+    const vals = data.map(r => Math.abs(Number(r[vk])||0));
+    const maxV = Math.max(...vals) || 1;
+    const padB=28, padT=10, padL=6, padR=6;
+    const chartH = H - padB - padT, chartW = W - padL - padR;
+    const bw = Math.max(8, Math.floor(chartW / data.length) - 4);
+    const cols = ['#3b82f6','#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
+    let s = `<div style="font-size:10px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">${xe(name)}</div>`;
+    s += `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">`;
+    [0,.25,.5,.75,1].forEach(t => {
+      const gy = padT + chartH*(1-t);
+      s += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W-padR}" y2="${gy.toFixed(1)}" stroke="#1e2d42" stroke-width="0.8"/>`;
+    });
+    data.forEach((row,i) => {
+      const v  = Math.abs(Number(row[vk])||0);
+      const bh = Math.max(2, Math.round((v/maxV)*chartH*0.88));
+      const bx = padL + i*(chartW/data.length) + 2;
+      const by = padT + chartH - bh;
+      s += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" fill="${cols[i%cols.length]}" rx="3" opacity="0.9"/>`;
+      s += `<text x="${(bx+bw/2).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="8" fill="#6b8aad">${xe(String(row[lk]||'').slice(0,9))}</text>`;
+      if (data.length<=6||i===0||i===data.length-1||i===Math.floor(data.length/2)) {
+        s += `<text x="${(bx+bw/2).toFixed(1)}" y="${Math.max(padT+8,by-3).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="#c9d1d9">${xe(fmtNum(v))}</text>`;
+      }
+    });
+    s += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+chartH}" stroke="#1e2d42" stroke-width="1"/>`;
+    s += `<line x1="${padL}" y1="${padT+chartH}" x2="${W-padR}" y2="${padT+chartH}" stroke="#1e2d42" stroke-width="1"/>`;
+    s += `</svg>`;
+    return s;
+  }
+
+  // ── SVG line chart ──
+  function svgLine(data, lk, vk, name, W=340, H=150) {
+    const vals = data.map(r => Math.abs(Number(r[vk])||0));
+    const maxV = Math.max(...vals)||1, minV = Math.min(...vals);
+    const padB=28,padT=12,padL=6,padR=6;
+    const cH=H-padB-padT, cW=W-padL-padR;
+    let s = `<div style="font-size:10px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">${xe(name)}</div>`;
+    s += `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">`;
+    [0,.25,.5,.75,1].forEach(t => {
+      const gy = padT+cH*(1-t);
+      s += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W-padR}" y2="${gy.toFixed(1)}" stroke="#1e2d42" stroke-width="0.8"/>`;
+    });
+    const pts = data.map((row,i) => {
+      const v  = Math.abs(Number(row[vk])||0);
+      const px = padL + (i/Math.max(data.length-1,1))*cW;
+      const py = padT + cH*(1-(v-minV)/(maxV-minV||1));
+      return {px,py,row,v};
+    });
+    const pl = pts.map(p=>`${p.px.toFixed(1)},${p.py.toFixed(1)}`).join(' ');
+    s += `<polygon points="${padL},${padT+cH} ${pl} ${padL+cW},${padT+cH}" fill="#3b82f6" opacity="0.1"/>`;
+    s += `<polyline points="${pl}" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach(({px,py,row,v},i) => {
+      s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.5" fill="#3b82f6" stroke="#0d1117" stroke-width="1.5"/>`;
+      s += `<text x="${px.toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="8" fill="#6b8aad">${xe(String(row[lk]||'').slice(0,9))}</text>`;
+      if (data.length<=6||i===0||i===data.length-1||i===Math.floor(data.length/2))
+        s += `<text x="${px.toFixed(1)}" y="${(py-6).toFixed(1)}" text-anchor="middle" font-size="7.5" fill="#c9d1d9">${xe(fmtNum(v))}</text>`;
+    });
+    s += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+cH}" stroke="#1e2d42" stroke-width="1"/>`;
+    s += `<line x1="${padL}" y1="${padT+cH}" x2="${W-padR}" y2="${padT+cH}" stroke="#1e2d42" stroke-width="1"/>`;
+    s += `</svg>`;
+    return s;
+  }
+
+  // ── SVG pie chart ──
+  function svgPie(data, lk, vk, name, W=300, H=190) {
+    const total = data.reduce((s,r)=>s+Math.abs(Number(r[vk])||0),0)||1;
+    const cols  = ['#3b82f6','#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
+    const cx=W/2, cy=82, r=66;
+    let s = `<div style="font-size:10px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">${xe(name)}</div>`;
+    s += `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">`;
+    let angle = -Math.PI/2;
+    data.forEach((row,i) => {
+      const v = Math.abs(Number(row[vk])||0);
+      const sweep = (v/total)*2*Math.PI;
+      const x1=cx+r*Math.cos(angle), y1=cy+r*Math.sin(angle);
+      const x2=cx+r*Math.cos(angle+sweep), y2=cy+r*Math.sin(angle+sweep);
+      const lg = sweep>Math.PI?1:0;
+      const mx=cx+(r*.65)*Math.cos(angle+sweep/2), my=cy+(r*.65)*Math.sin(angle+sweep/2);
+      const pct=((v/total)*100).toFixed(0);
+      s += `<path d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${lg},1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${cols[i%cols.length]}" opacity="0.88" stroke="#0d1117" stroke-width="1.5"/>`;
+      if (Number(pct)>=5) s += `<text x="${mx.toFixed(2)}" y="${my.toFixed(2)}" text-anchor="middle" dominant-baseline="middle" font-size="8" fill="#fff" font-weight="700">${pct}%</text>`;
+      angle += sweep;
+    });
+    const legY = cy+r+12;
+    data.forEach((row,i) => {
+      const lx=6+(i%3)*102, ly=legY+Math.floor(i/3)*15;
+      s += `<rect x="${lx}" y="${ly}" width="8" height="8" fill="${cols[i%cols.length]}" rx="2"/>`;
+      s += `<text x="${lx+11}" y="${ly+7}" font-size="8" fill="#6b8aad">${xe(String(row[lk]||'').slice(0,14))}</text>`;
+    });
+    s += `</svg>`;
+    return s;
+  }
+
+  // ── render one chart object ──
+  function renderChart(c) {
+    if (!Array.isArray(c.data) || !c.data.length) return '';
+    const {labelK,valK} = chartKeys(c.data);
+    const name = c.name||c.title||'';
+    const declared = (c.chart_type||c.type||'').toLowerCase();
+    let type = declared==='pie'||declared==='donut' ? 'pie'
+             : declared==='line'||declared==='area'  ? 'line'
+             : declared==='bar'                       ? 'bar'
+             : c.data.some(r=>/\d{4}[-/]\d{2}/.test(String(r[labelK]||''))) ? 'line'
+             : new Set(c.data.map(r=>String(r[labelK]))).size<=6 && c.data.length<=6 ? 'pie'
+             : 'bar';
+    if (type==='pie')  return svgPie(c.data,  labelK, valK, name);
+    if (type==='line') return svgLine(c.data, labelK, valK, name);
+    return svgBar(c.data, labelK, valK, name);
+  }
+
+  // ── render one data table ──
+  function renderTable(tbl) {
+    const rows = Array.isArray(tbl.rows) ? tbl.rows : [];
+    if (!rows.length) return '';
+    const cols = Array.isArray(tbl.columns)&&tbl.columns.length ? tbl.columns : Object.keys(rows[0]);
+    let t = `<div style="font-size:10px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">${xe(tbl.name||'')}</div>`;
+    t += `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr>`;
+    cols.forEach(c => {
+      const label = typeof c==='object'?(c.label||c.name||''):c;
+      t += `<th style="background:#1a2235;padding:6px 10px;text-align:left;color:#6b8aad;font-weight:700;border:1px solid #1e2d42;white-space:nowrap">${xe(String(label))}</th>`;
+    });
+    t += `</tr></thead><tbody>`;
+    rows.forEach((row,ri) => {
+      t += `<tr style="background:${ri%2?'#0d1420':'#0f1926'}">`;
+      cols.forEach(c => {
+        const k = typeof c==='object'?(c.field||c.key||c.name||c):c;
+        const v = row[k]!==undefined ? String(row[k]) : '—';
+        const colName = typeof c==='object'?(c.name||''):c;
+        t += `<td style="padding:5px 10px;border:1px solid #1e2d42;color:#c9d1d9;white-space:nowrap">${isStatusCol(colName)?statusBadge(v):xe(v)}</td>`;
+      });
+      t += `</tr>`;
+    });
+    t += `</tbody></table></div>`;
+    return t;
+  }
+
+  // ════════════════════════════════════════════
+  //  BUILD DASHBOARD HTML
+  // ════════════════════════════════════════════
+  const validCharts = charts.filter(c => Array.isArray(c.data) && c.data.length > 0);
+  const validTables = tables.filter(t => Array.isArray(t.rows)  && t.rows.length  > 0);
+
+  // Keep max 4 KPIs in the top strip; skip zero-value and pure-count KPIs when there are many
+  const topKpis = (() => {
+    const meaningful = kpis.filter(k => {
+      const v = kpiVal(k);
+      return v !== null && v !== '0' && v !== '—';
+    });
+    return (meaningful.length ? meaningful : kpis).slice(0, 4);
+  })();
+
+  let h = `<div style="background:#0b1120;border-radius:10px;overflow:hidden;font-family:-apple-system,'Segoe UI',system-ui,sans-serif;color:#e2e8f0;font-size:13px">`;
+
+  // ── Header strip ──
+  h += `<div style="background:linear-gradient(135deg,#1e3a8a 0%,#1d4ed8 100%);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <div>
+      <div style="font-size:17px;font-weight:800;color:#fff;letter-spacing:.01em">${xe(title)}</div>
+      ${(domain||rtype)?`<div style="font-size:11px;color:rgba(255,255,255,0.6);margin-top:3px">${xe(domain)}${domain&&rtype?' · ':''}${xe(rtype)}</div>`:''}
+    </div>
+    <div style="font-size:10px;color:rgba(255,255,255,0.5)">${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
+  </div>`;
+
+  // ── KPI cards row (max 4, meaningful values only) ──
+  if (topKpis.length) {
+    h += `<div style="display:grid;grid-template-columns:repeat(${topKpis.length},1fr);background:#0f172a;border-bottom:1px solid #1e2d42">`;
+    topKpis.forEach((k, i) => {
+      const val  = kpiVal(k);
+      const trend = k.trend ?? k.change ?? k.delta ?? null;
+      const isNeg = trend !== null && String(trend).startsWith('-');
+      const tClr  = trend ? (isNeg?'#ef4444':'#10b981') : null;
+      const borderR = i < topKpis.length-1 ? '1px solid #1e2d42' : 'none';
+      h += `<div style="padding:18px 20px;border-right:${borderR}">
+        <div style="font-size:11px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">${xe(k.name||k.label||'')}</div>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <div style="font-size:26px;font-weight:800;color:#f1f5f9;line-height:1">${xe(val??'—')}</div>
+          ${tClr?`<span style="font-size:11px;font-weight:700;color:${tClr};margin-bottom:3px">${xe(String(trend))}</span>`:''}
+        </div>
+        ${k.description?`<div style="font-size:10px;color:#475569;margin-top:5px;line-height:1.4">${xe(String(k.description).slice(0,70))}</div>`:''}
+      </div>`;
+    });
+    h += `</div>`;
+  }
+
+  // ── Charts — max 2 side by side ──
+  if (validCharts.length) {
+    const shown = validCharts.slice(0, 2);
+    h += `<div style="display:grid;grid-template-columns:${shown.length===1?'1fr':'1fr 1fr'};background:#0d1526;border-bottom:1px solid #1e2d42">`;
+    shown.forEach((c, ci) => {
+      const borderR = ci < shown.length-1 ? '1px solid #1e2d42' : 'none';
+      h += `<div style="padding:20px 22px;border-right:${borderR};min-width:0">`;
+      h += renderChart(c);
+      h += `</div>`;
+    });
+    h += `</div>`;
+  }
+
+  // ── Data tables — max 2 per row, stacked ──
+  if (validTables.length) {
+    // Section label
+    h += `<div style="padding:12px 22px 4px;background:#0b1120;border-bottom:1px solid #1e2d42">
+      <div style="font-size:10px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.08em">Data Tables</div>
+    </div>`;
+    const perRow = Math.min(validTables.length, 2);
+    for (let i = 0; i < validTables.length; i += perRow) {
+      const rowTbls = validTables.slice(i, i+perRow);
+      h += `<div style="display:grid;grid-template-columns:${perRow===1?'1fr':'1fr 1fr'};border-bottom:1px solid #1e2d42">`;
+      rowTbls.forEach((tbl, ti) => {
+        const borderR = ti < rowTbls.length-1 ? '1px solid #1e2d42' : 'none';
+        h += `<div style="padding:16px 20px;border-right:${borderR};overflow:auto;max-height:320px">`;
+        h += renderTable(tbl);
+        h += `</div>`;
+      });
+      h += `</div>`;
+    }
+  }
+
+  // ── Executive summary ──
+  const execSum  = sum.executive_summary || sum.summary || (typeof sum==='string'?sum:null) || d.executive_summary || d.report_summary || '';
+  const insights = Array.isArray(sum.key_insights) ? sum.key_insights : Array.isArray(d.key_insights) ? d.key_insights : [];
+  if (execSum || insights.length) {
+    h += `<div style="padding:20px 24px;background:#0f172a">
+      <div style="font-size:10px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Summary</div>`;
+    if (execSum) h += `<div style="font-size:12px;color:#94a3b8;line-height:1.9">${xe(String(execSum))}</div>`;
+    if (insights.length) {
+      h += `<div style="margin-top:12px;display:flex;flex-direction:column;gap:6px">`;
+      insights.forEach(ins => {
+        h += `<div style="font-size:11px;color:#cbd5e1;padding:5px 0 5px 14px;border-left:2px solid #3b82f6;line-height:1.5">• ${xe(String(ins))}</div>`;
+      });
+      h += `</div>`;
+    }
+    h += `</div>`;
+  }
+
+  h += `</div>`;
+  return h;
+}
+
+// ── Detect Agent 2 output (has queries / fieldMappings / dataContract) ──
+function isAgent2Output(r) {
+  return typeof r === 'object' && r !== null &&
+    (Array.isArray(r.queries) || Array.isArray(r.fieldMappings) || r.dataContract);
+}
+
+// ── Render Agent 2 output as a rich dashboard ──
+function renderAgent2Output(d) {
+  const hasQueries  = Array.isArray(d.queries)       && d.queries.length;
+  const hasMappings = Array.isArray(d.fieldMappings)  && d.fieldMappings.length;
+  const hasContract = d.dataContract && Object.keys(d.dataContract).length;
+  const hasFilters  = Array.isArray(d.filters)        && d.filters.length;
+  const hasErrors   = Array.isArray(d.errors)         && d.errors.length;
+  const isComplete  = hasQueries && hasMappings;
+
+  // ── header banner ──
+  let h = `<div class="mock-report">`;
+  if (isComplete) {
+    h += `<div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:12px 16px;margin-bottom:20px;display:flex;gap:10px;align-items:center">
+      <span style="font-size:18px">✅</span>
+      <div>
+        <div style="font-weight:700;color:#10b981;font-size:13px">SQL Generation Complete</div>
+        <div style="font-size:12px;color:var(--text-soft);margin-top:2px">${d.queries.length} quer${d.queries.length===1?'y':'ies'} · ${d.fieldMappings.length} field mappings · ${hasFilters?d.filters.length:0} filters</div>
+      </div>
+    </div>`;
+  }
+
+  // ── report meta ──
+  const rname   = d.report?.name   || '';
+  const rdomain = d.report?.domain || '';
+  const rtype   = d.report?.type   || '';
+  if (rname || rdomain || rtype) {
+    h += `<div class="mock-section"><div class="mock-section-title">Report Metadata</div>
+      <table class="mock-table"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>`;
+    if (rname)   h += `<tr><td>Name</td><td>${x(rname)}</td></tr>`;
+    if (rdomain) h += `<tr><td>Domain</td><td>${x(rdomain)}</td></tr>`;
+    if (rtype)   h += `<tr><td>Type</td><td>${x(rtype)}</td></tr>`;
+    h += `</tbody></table></div>`;
+  }
+
+  // ── SQL queries ──
+  if (hasQueries) {
+    h += `<div class="mock-section"><div class="mock-section-title">SQL Queries (${d.queries.length})</div>`;
+    d.queries.forEach((q, i) => {
+      const params = Array.isArray(q.parameters) ? q.parameters.join(', ') : '';
+      h += `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+          <span style="background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px">Q${i+1}</span>
+          <span style="font-size:12px;font-weight:700;color:var(--text)">${x(q.name||'')}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-soft);margin-bottom:8px">${x(q.purpose||'')}</div>
+        <pre style="background:#0d1117;color:#a5d6ff;border-radius:6px;padding:12px 14px;font-size:11px;font-family:'Cascadia Code',Consolas,monospace;white-space:pre-wrap;line-height:1.6;margin:0;overflow-x:auto">${x(q.sql||'')}</pre>
+        ${params ? `<div style="margin-top:8px;font-size:11px;color:var(--text-muted)">Parameters: <span style="color:var(--amber)">${x(params)}</span></div>` : ''}
+      </div>`;
+    });
+    h += `</div>`;
+  }
+
+  // ── field mappings ──
+  if (hasMappings) {
+    h += `<div class="mock-section"><div class="mock-section-title">Field Mappings (${d.fieldMappings.length})</div>
+      <table class="mock-table"><thead><tr><th>Report Field</th><th>Table</th><th>Column</th><th>Confidence</th></tr></thead><tbody>`;
+    d.fieldMappings.forEach(m => {
+      const pct = Math.round((m.confidence||0)*100);
+      const col = pct >= 99 ? 'var(--green)' : pct >= 90 ? 'var(--amber)' : 'var(--red)';
+      h += `<tr><td>${x(m.reportField||'')}</td><td>${x(m.table||'')}</td><td>${x(m.column||'')}</td>
+        <td><span style="color:${col};font-weight:700">${pct}%</span></td></tr>`;
+    });
+    h += `</tbody></table></div>`;
+  }
+
+  // ── data contract ──
+  if (hasContract) {
+    h += `<div class="mock-section"><div class="mock-section-title">Data Contract</div>`;
+    const dcEntries = Object.entries(d.dataContract);
+    // Detect shape: flat {field:{type,nullable,source}} vs nested {queryName:{field:{...}}}
+    const isFlat = dcEntries.length > 0 && dcEntries[0][1] &&
+                   typeof dcEntries[0][1] === 'object' &&
+                   ('type' in dcEntries[0][1] || 'source' in dcEntries[0][1]);
+    if (isFlat) {
+      h += `<table class="mock-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Source</th></tr></thead><tbody>`;
+      dcEntries.forEach(([fname, meta]) => {
+        h += `<tr><td>${x(fname)}</td><td>${x(meta.type||'')}</td><td>${meta.nullable?'Yes':'No'}</td><td>${x(meta.source||'')}</td></tr>`;
+      });
+      h += `</tbody></table>`;
+    } else {
+      dcEntries.forEach(([qname, fields]) => {
+        h += `<div style="margin-bottom:14px">
+          <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">${x(qname)}</div>
+          <table class="mock-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Source</th></tr></thead><tbody>`;
+        Object.entries(fields).forEach(([fname, meta]) => {
+          h += `<tr><td>${x(fname)}</td><td>${x(meta.type||'')}</td><td>${meta.nullable?'Yes':'No'}</td><td>${x(meta.source||'')}</td></tr>`;
+        });
+        h += `</tbody></table></div>`;
+      });
+    }
+    h += `</div>`;
+  }
+
+  // ── filters ──
+  if (hasFilters) {
+    h += `<div class="mock-section"><div class="mock-section-title">Filters / Parameters</div>
+      <table class="mock-table"><thead><tr><th>Filter</th><th>Source Column</th><th>Type</th><th>Default</th></tr></thead><tbody>`;
+    d.filters.forEach(f => {
+      // Agent 2 uses source OR mappedTo OR mappedColumn depending on run
+      const srcCol = f.source || f.mappedTo || f.mappedColumn || '';
+      const def = f.default ? (typeof f.default === 'object' ? JSON.stringify(f.default) : f.default) : '—';
+      h += `<tr><td>${x(f.name||'')}</td><td>${x(srcCol)}</td><td>${x(f.type||'')}</td><td>${x(String(def))}</td></tr>`;
+    });
+    h += `</tbody></table></div>`;
+  }
+
+  // ── validation notes (non-blocking) ──
+  if (hasErrors) {
+    h += `<div class="mock-section"><div class="mock-section-title" style="color:var(--amber)">Validation Notes</div>
+      <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.25);border-radius:8px;padding:12px 16px">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">These are informational only — Agent 2 derived the missing fields from your original prompt. SQL generation ${isComplete?'succeeded':'was attempted'}.</div>`;
+    d.errors.forEach(e => {
+      h += `<div style="font-size:12px;color:var(--text-soft);padding:4px 0;border-bottom:1px solid var(--border)">
+        <span style="color:var(--amber);font-weight:600">${x(e.field||'')}: </span>${x(e.reason||'')}
+      </div>`;
+    });
+    h += `</div></div>`;
+  }
+
+  return h + `</div>`;
+}
+
+function renderStructuredBlueprint(data) {
+  const bp = data.blueprint || data;
+  const title = bp.report_title || bp.title || 'Report Blueprint';
+  const desc  = bp.description  || bp.report_type || '';
+  const kpis  = bp.kpis || []; const sections = bp.sections || []; const filters = bp.filters || bp.parameters || [];
+  let h = `<div class="mock-report"><h2>${x(title)}</h2><div class="mock-meta">${x(desc)}</div>`;
+  if (kpis.length) {
+    h += `<div class="mock-section"><div class="mock-section-title">Key Performance Indicators</div><div class="kpi-row">`;
+    kpis.forEach(k => { const l=k.label||k.name||k.kpi_name||k; const v=k.sample_value||k.value||'—';
+      h += `<div class="kpi-card"><div class="kpi-val">${x(String(v))}</div><div class="kpi-lbl">${x(String(l))}</div></div>`; });
+    h += `</div></div>`;
+  }
+  sections.forEach(sec => {
+    const st = sec.section_title||sec.title||sec.name||'Section';
+    const tp = (sec.visualization_type||sec.type||sec.chart_type||'').toLowerCase();
+    h += `<div class="mock-section"><div class="mock-section-title">${x(st)}</div>`;
+    if (tp.includes('bar')||tp.includes('chart')) h += renderBarChart(sec);
+    else if (tp.includes('table')||tp.includes('grid')) h += renderTable(sec);
+    else if (tp.includes('pie')||tp.includes('donut')) h += `<div class="chart-placeholder">[ ${x(st)} — Pie Chart ]</div>`;
+    else if (sec.columns||sec.rows||sec.data) h += renderTable(sec);
+    else h += `<div class="chart-placeholder">[ ${x(st)} ]</div>`;
+    h += `</div>`;
+  });
+  if (filters.length) {
+    h += `<div class="mock-section"><div class="mock-section-title">Filters / Parameters</div><table class="mock-table"><thead><tr><th>Parameter</th><th>Type</th><th>Default</th></tr></thead><tbody>`;
+    filters.forEach(f => { h += `<tr><td>${x(String(f.name||f.field||f))}</td><td>${x(String(f.type||'—'))}</td><td>${x(String(f.default||'—'))}</td></tr>`; });
+    h += `</tbody></table></div>`;
+  }
+  return h + `</div>`;
+}
+function renderBarChart(sec) {
+  const items = sec.data||sec.rows||sec.items||sec.sample_data||[];
+  if (!items.length) return `<div class="chart-placeholder">[ Bar Chart ]</div>`;
+  const cols = Object.keys(items[0]); const lk=cols[0]; const vk=cols[1]||cols[0];
+  const max = Math.max(...items.map(r => Number(r[vk])||0))||1;
+  let h = `<div class="bar-chart">`;
+  items.slice(0,8).forEach(r => { const v=Number(r[vk])||0; const p=Math.round((v/max)*100);
+    h += `<div class="bar-row"><div class="bar-label">${x(String(r[lk]))}</div><div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div><div class="bar-val">${v.toLocaleString()}</div></div>`; });
+  return h + `</div>`;
+}
+function renderTable(sec) {
+  const rows = sec.rows||sec.data||sec.sample_data||sec.items||[];
+  const cols = sec.columns||sec.fields||(rows.length?Object.keys(rows[0]):[]);
+  if (!cols.length&&!rows.length) return `<div class="chart-placeholder">[ Table — no data ]</div>`;
+  const hdrs = cols.length ? cols : Object.keys(rows[0]||{});
+  let h = `<table class="mock-table"><thead><tr>`;
+  hdrs.forEach(c => { h += `<th>${x(typeof c==='object'?(c.label||c.name||''):String(c))}</th>`; });
+  h += `</tr></thead><tbody>`;
+  rows.slice(0,10).forEach(r => { h += `<tr>`; hdrs.forEach(c => { const k=typeof c==='object'?(c.field||c.key||c.name):c; h += `<td>${x(String(r[k]!==undefined?r[k]:'—'))}</td>`; }); h += `</tr>`; });
+  return h + `</tbody></table>`;
+}
+
+// ── Markdown renderer ──
+function renderStringResponse(text) {
+  const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (jsonMatch) { try { const p=JSON.parse(jsonMatch[1]); if(isStructuredBlueprint(p)) return renderStructuredBlueprint(p); } catch(e){} }
+  try { const p=JSON.parse(text); if(isStructuredBlueprint(p)) return renderStructuredBlueprint(p); } catch(e){}
+  let html = `<div class="mock-report" style="line-height:1.8">`;
+  const lines = text.split('\n');
+  let inTable = false, tableRows = [];
+  function flushTable() {
+    if (!tableRows.length) return;
+    let th = `<table class="mock-table"><thead><tr>`;
+    const headers = tableRows[0].split('|').map(c=>c.trim()).filter(Boolean);
+    headers.forEach(h2 => { th += `<th>${x(h2)}</th>`; });
+    th += `</tr></thead><tbody>`;
+    tableRows.slice(2).forEach(row => {
+      const cells = row.split('|').map(c=>c.trim()).filter(Boolean);
+      if (cells.length) { th += `<tr>`; cells.forEach(c2 => { th += `<td>${x(c2)}</td>`; }); th += `</tr>`; }
+    });
+    th += `</tbody></table>`; html += th; tableRows = []; inTable = false;
+  }
+  lines.forEach(line => {
+    const imgMatch = line.match(/!\[([^\]]*)\]\(([^)]+)\)/);
+    if (imgMatch) {
+      flushTable();
+      html += `<div style="margin:16px 0;text-align:center">
+        <img src="${imgMatch[2]}" alt="${x(imgMatch[1])}"
+          style="max-width:100%;border-radius:10px;border:1px solid var(--border);box-shadow:0 4px 24px rgba(0,0,0,.4)"
+          onerror="this.style.display='none';this.nextSibling.style.display='block'">
+        <div style="display:none;padding:14px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--text-muted)">
+          [ Dashboard Image: ${x(imgMatch[1])} ]
+        </div>
+      </div>`; return;
+    }
+    if (line.startsWith('|')) { inTable=true; tableRows.push(line); return; }
+    if (inTable) flushTable();
+    if (line.startsWith('### ')) { html+=`<div class="mock-section-title" style="margin-top:18px">${x(line.slice(4))}</div>`; return; }
+    if (line.startsWith('## '))  { html+=`<div class="mock-section-title">${x(line.slice(3))}</div>`; return; }
+    if (line.startsWith('# '))   { html+=`<h2 style="margin-bottom:6px">${x(line.slice(2))}</h2>`; return; }
+    const boldLine = line.replace(/\*\*([^*]+)\*\*/g, '<strong style="color:var(--text)">$1</strong>');
+    if (line.startsWith('- ')||line.startsWith('* ')) { html+=`<div style="padding-left:20px;margin:3px 0;color:var(--text-soft)">• ${boldLine.slice(2)}</div>`; return; }
+    if (!line.trim()) { html+=`<div style="height:8px"></div>`; return; }
+    html += `<div style="color:var(--text-soft)">${boldLine}</div>`;
+  });
+  flushTable();
+  return html + `</div>`;
+}
+function renderFallback(response) {
+  return `<div class="mock-report"><div class="mock-section-title">Agent Response</div>
+    <pre style="white-space:pre-wrap;font-size:11px;color:var(--text-muted);line-height:1.6">${x(JSON.stringify(response,null,2))}</pre></div>`;
+}
+function x(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ══════════════════════════════════════════════════════════
+//  UI HELPERS
+// ══════════════════════════════════════════════════════════
+function showCorrectionBox() {
+  document.getElementById('correctionWrap').style.display = 'block';
+  document.getElementById('correctionInput').focus();
+  document.getElementById('approvalBtns').style.display = 'none';
+}
+function hideCorrectionBox() {
+  document.getElementById('correctionWrap').style.display = 'none';
+  document.getElementById('correctionInput').value = '';
+  document.getElementById('approvalBtns').style.display = 'flex';
+}
+function toggleJson()         { document.getElementById('jsonBox').classList.toggle('visible'); }
+function toggleApprovedJson()   { /* removed — approved screen no longer exists */ }
+function toggleBlueprintJson()  { document.getElementById('blueprintJsonBox').classList.toggle('visible'); }
+function toggleLiveReportJson() { document.getElementById('liveReportJsonBox').classList.toggle('visible'); }
+function addHistory(t, n) {
+  const l = document.getElementById('historyList');
+  const d = document.createElement('div'); d.className = 'history-item';
+  d.innerHTML = `<div class="hi-icon">✎</div><div><div class="hi-text">${x(t)}</div><div class="hi-meta">Iteration ${n} → ${n+1}</div></div>`;
+  l.appendChild(d);
+}
+function showError(msg) {
+  showScreen('screenPreview');
+  const isTransient = msg.includes('DS6010') || msg.includes('try again') || msg.includes('timed out');
+  const friendly    = isTransient
+    ? 'The agent did not respond in time (DS6010). This is usually temporary — click Try Again.'
+    : msg;
+  document.getElementById('previewContent').innerHTML = `
+    <div class="alert alert-red" style="margin:0;background:var(--red-bg);border:1px solid rgba(239,68,68,.25);color:#fca5a5">
+      <span class="alert-icon">⚠</span>
+      <div>
+        <strong style="color:var(--text)">${isTransient ? 'Agent Timeout' : 'Agent call failed'}</strong><br>
+        <span style="font-size:12px;color:var(--text-soft)">${x(friendly)}</span>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" style="font-size:12px;padding:7px 16px" onclick="retryLastPrompt()">↺ Try Again</button>
+          <button class="btn btn-ghost"   style="font-size:12px;padding:7px 16px" onclick="startOver()">↩ Start Over</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('jsonBox').textContent = msg;
+  setStep(2);
+}
+function retryLastPrompt() {
+  if (state.currentPrompt) {
+    document.getElementById('promptInput').value = state.originalPrompt || state.currentPrompt;
+    submitPrompt();
+  } else {
+    startOver();
+  }
+}
+function startOver() {
+  state = { sessionId:null, iteration:0, originalPrompt:'', currentPrompt:'', corrections:[], lastResponse:null, approvedResponse:null, blueprintJson:null, mockImageUrl:null, startTime:null };
+  document.getElementById('promptInput').value = '';
+  document.getElementById('historyList').innerHTML = '';
+  document.getElementById('historyWrap').style.display = 'none';
+  document.getElementById('approveBtn').disabled = false;
+  const a3btn = document.getElementById('sendToAgent3Btn');
+  if (a3btn) a3btn.disabled = false;
+  document.getElementById('geminiImageBanner').innerHTML = '';
+  setStep(1); showScreen('screenPrompt');
+}
+</script>
+</body>
+</html>

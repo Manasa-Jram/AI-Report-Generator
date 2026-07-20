@@ -1,0 +1,256 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Agent 3 — Implementation Steps</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 14px; line-height: 1.6;
+    background: #ffffff; color: #1f2328;
+    padding: 36px 24px 60px;
+  }
+  .page { max-width: 760px; margin: 0 auto; }
+
+  .header { border-bottom: 2px solid #e5e7eb; padding-bottom: 20px; margin-bottom: 28px; }
+  .badge {
+    display: inline-block; background: #1d4ed8; color: #fff;
+    font-size: 11px; font-weight: 700; padding: 3px 10px;
+    border-radius: 12px; letter-spacing: .04em; margin-bottom: 10px;
+  }
+  h1 { font-size: 22px; font-weight: 800; color: #1f2328; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #57606a; }
+
+  /* Step card */
+  .step {
+    display: flex; gap: 16px; margin-bottom: 20px;
+    padding: 18px 20px; background: #f7f8fa;
+    border: 1px solid #e5e7eb; border-radius: 8px;
+  }
+  .step-num {
+    flex-shrink: 0; width: 32px; height: 32px;
+    background: #1d4ed8; color: #fff;
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 13px; font-weight: 800;
+    margin-top: 1px;
+  }
+  .step-body { flex: 1; }
+  .step-title { font-size: 14px; font-weight: 700; color: #1f2328; margin-bottom: 5px; }
+  .step-desc  { font-size: 13px; color: #57606a; line-height: 1.65; }
+  .step-desc code {
+    background: #e5e7eb; padding: 1px 6px; border-radius: 4px;
+    font-size: 12px; font-family: Consolas, monospace; color: #1f2328;
+  }
+
+  /* Tool tag */
+  .tool-tag {
+    display: inline-block; margin-top: 8px;
+    background: #ede9fe; color: #5b21b6;
+    font-size: 11px; font-weight: 700; padding: 2px 9px;
+    border-radius: 10px; border: 1px solid #c4b5fd;
+  }
+  .tool-tag.green  { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+  .tool-tag.blue   { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+  .tool-tag.amber  { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+
+  /* Flow arrow */
+  .arrow {
+    text-align: center; color: #3b82d4; font-size: 18px;
+    margin: -6px 0; line-height: 1;
+  }
+
+  /* Output box */
+  .output-box {
+    margin-top: 24px; padding: 16px 20px;
+    background: #f0fdf4; border: 1px solid #86efac;
+    border-radius: 8px;
+  }
+  .output-box .label {
+    font-size: 11px; font-weight: 700; color: #166534;
+    text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px;
+  }
+  .output-field {
+    display: flex; gap: 8px; align-items: flex-start;
+    font-size: 12px; color: #1f2328; margin-bottom: 5px;
+  }
+  .output-field .key {
+    flex-shrink: 0; font-weight: 700; color: #1d4ed8;
+    font-family: Consolas, monospace; min-width: 140px;
+  }
+  .output-field .val { color: #57606a; }
+
+  /* Gemini section */
+  .gemini-box {
+    margin-top: 24px; padding: 16px 20px;
+    background: #faf5ff; border: 1px solid #c4b5fd; border-radius: 8px;
+  }
+  .gemini-box .label {
+    font-size: 11px; font-weight: 700; color: #5b21b6;
+    text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px;
+  }
+  .gemini-step { font-size: 13px; color: #1f2328; margin-bottom: 6px; padding-left: 14px; position: relative; }
+  .gemini-step::before { content: "✦"; position: absolute; left: 0; color: #7c3aed; font-size: 10px; top: 2px; }
+
+  /* Rules */
+  .rules { margin-top: 24px; padding: 16px 20px; background: #fff7ed; border: 1px solid #fdba74; border-radius: 8px; }
+  .rules .label { font-size: 11px; font-weight: 700; color: #9a3412; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .rule { font-size: 13px; color: #57606a; margin-bottom: 5px; padding-left: 14px; position: relative; }
+  .rule::before { content: "✗"; position: absolute; left: 0; color: #ef4444; font-weight: 700; font-size: 11px; top: 2px; }
+
+  footer {
+    margin-top: 40px; padding-top: 16px;
+    border-top: 1px solid #e5e7eb;
+    text-align: center; font-size: 12px; color: #57606a;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="badge">Agent 3 · Live Report Generator</div>
+    <h1>Implementation Steps</h1>
+    <div class="subtitle">IBM Consulting Advantage — AI Report Builder Workflow</div>
+  </div>
+
+  
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <div class="step-title">Register Agent 3 in ICA Agent Registry</div>
+      <div class="step-desc">
+        Create a new agent in IBM Consulting Advantage with the name
+        <code>Live Report Generator Agent</code>. Assign the system prompt
+        (Report Generation Agent instructions). Note the generated
+        <code>agent3Id</code> and <code>agent3Endpoint</code> (A2A URL) and add
+        them to <code>config.js</code>.
+      </div>
+      <span class="tool-tag blue">ICA Agent Registry</span>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <div class="step-title">Attach Tools to Agent 3</div>
+      <div class="step-desc">
+        In the agent configuration, enable two tools:<br />
+        <strong>① SQL Execution Tool</strong> — lets Agent 3 run SELECT queries
+        against the live database.<br />
+        <strong>② Generate Image With Google Gemini</strong> — lets Agent 3
+        produce a dashboard visualization image from a text prompt.
+        Both tools must be authorised under the same API key.
+      </div>
+      <span class="tool-tag">SQL Execution Tool</span>
+      <span class="tool-tag" style="margin-left:6px">Generate Image With Google Gemini</span>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <div class="step-title">Pre-execute SQL Locally (Orchestration Layer)</div>
+      <div class="step-desc">
+        Before calling Agent 3, the server-side orchestration layer runs all SQL
+        queries from Agent 2's blueprint directly against the SQLite database via
+        <code>POST /api/db/query</code>. Results are stored in
+        <code>state.liveQueryResults</code>. This guarantees real data even if
+        Agent 3's tool call fails or returns zero rows.
+      </div>
+      <span class="tool-tag green">Pre-executed — always reliable</span>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <div class="step-title">Send SQL Blueprint + Pre-executed Data to Agent 3</div>
+      <div class="step-desc">
+        Call <code>POST /api/agent3</code> with a message that includes:
+        the original user prompt, report metadata, all pre-executed query results
+        (JSON), pre-built KPI / chart / table objects, and an output schema.
+        The message explicitly tells Agent 3 that SQL execution is already
+        complete and instructs it to proceed directly to Step 4 (Build Final Report).
+      </div>
+      <span class="tool-tag blue">A2A · message/send</span>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <div class="step-title">Parse Agent 3 Response &amp; Apply Local Override</div>
+      <div class="step-desc">
+        Extract the JSON from Agent 3's A2A response parts. Because Agent 3's
+        SQL tool may not connect to the local DB, the orchestration layer always
+        rebuilds KPIs, charts, and tables from <code>state.liveQueryResults</code>
+        using <code>buildLocalReport()</code>. Agent 3's
+        <code>executive_summary</code> prose is preserved only if it contains
+        no error language.
+      </div>
+      <span class="tool-tag amber">Local override — authoritative data</span>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  
+  <div class="step">
+    <div class="step-num">6</div>
+    <div class="step-body">
+      <div class="step-title">Render Live Dashboard</div>
+      <div class="step-desc">
+        <code>renderAgent3Output()</code> builds the full dark-navy dashboard HTML:
+        gradient header, KPI grid (max 4), side-by-side charts (bar + pie, max 2),
+        scrollable data tables (max 2 per row), and an executive summary section.
+        All chart types are inferred from data shape — no hardcoded keywords.
+      </div>
+      <span class="tool-tag green">renderAgent3Output()</span>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  
+  <div class="gemini-box">
+    <div class="label">✦ Step 7 — Gemini Image Generation (non-blocking)</div>
+    <div class="gemini-step">Report renders immediately. <code>generateGeminiImage()</code> fires in the background — user sees the data dashboard without waiting.</div>
+    <div class="gemini-step">A loading spinner appears above the report: <em>"Generating AI dashboard image with Google Gemini…"</em></div>
+    <div class="gemini-step">Agent 3 is called again with a structured prompt describing the report title, KPI values, chart data points, and visual style (dark navy, IBM Cognos style, 1200×700px).</div>
+    <div class="gemini-step">Agent 3 invokes the <strong>Generate Image With Google Gemini</strong> tool and returns the image as base64 inline data or a URL inside the A2A response parts.</div>
+    <div class="gemini-step">The image is injected as a full-width banner with an <em>"✦ AI Generated Visual — Google Gemini"</em> label above the data dashboard.</div>
+    <div class="gemini-step">If generation fails, the banner silently disappears — the report is unaffected.</div>
+  </div>
+
+  
+  <div class="output-box">
+    <div class="label">Final JSON Output Schema</div>
+    <div class="output-field"><span class="key">status</span><span class="val">"REPORT_GENERATED" or "FAILED"</span></div>
+    <div class="output-field"><span class="key">report_name</span><span class="val">Report title string</span></div>
+    <div class="output-field"><span class="key">kpis[]</span><span class="val">{ name, value, formatted_value, trend }</span></div>
+    <div class="output-field"><span class="key">charts[]</span><span class="val">{ name, chart_type, data[] }</span></div>
+    <div class="output-field"><span class="key">tables[]</span><span class="val">{ name, columns[], rows[] }</span></div>
+    <div class="output-field"><span class="key">summary</span><span class="val">{ executive_summary, key_insights[] }</span></div>
+    <div class="output-field"><span class="key">errors[]</span><span class="val">Empty on success</span></div>
+  </div>
+
+  
+  <div class="rules">
+    <div class="label">Strict Rules — Never Violate</div>
+    <div class="rule">Never generate dummy or sample data</div>
+    <div class="rule">Never invent KPI values or chart data points</div>
+    <div class="rule">Never show validation notes or internal errors in the live report</div>
+    <div class="rule">Never use hardcoded column names or domain keywords for chart logic</div>
+  </div>
+
+  <footer>Made with IBM Bob  ·  IBM Consulting Advantage — AI Report Builder</footer>
+</div>
+</body>
+</html>

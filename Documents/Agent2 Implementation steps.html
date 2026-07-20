@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>AI Report Builder — Agent 2 Implementation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 1.7; color: #1f2328; background: #fff; padding: 36px 20px 60px; }
+  .page { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .sub { font-size: 13px; color: #57606a; margin-bottom: 32px; border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; }
+  h2 { font-size: 15px; font-weight: 700; margin: 28px 0 8px; color: #0f62fe; }
+  p  { margin-bottom: 12px; }
+  ul { margin: 8px 0 12px 20px; }
+  li { margin-bottom: 5px; }
+  .step-row { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: #7c3aed; color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .step-body { flex: 1; }
+  .step-title { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+  .step-desc  { font-size: 13px; color: #444; }
+  code { font-family: Consolas, monospace; background: #f0f2f8; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 12px; margin: 0 2px; }
+  .pill-blue   { background: #dbeafe; color: #1d4ed8; }
+  .pill-green  { background: #dcfce7; color: #15803d; }
+  .pill-amber  { background: #fef3c7; color: #92400e; }
+  .pill-purple { background: #f3e8ff; color: #6b21a8; }
+  .callout   { background: #f5f3ff; border-left: 3px solid #7c3aed; padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 13px; margin: 14px 0; }
+  .challenge { background: #fff7ed; border-left: 3px solid #f59e0b; padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 13px; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 12px 0; }
+  th { background: #f7f8fa; border: 1px solid #e5e7eb; padding: 7px 10px; text-align: left; font-weight: 700; }
+  td { border: 1px solid #e5e7eb; padding: 7px 10px; }
+  footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 11px; color: #57606a; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>AI Report Builder</h1>
+  <div class="sub">How Agent 2 was wired — <strong>Report Blueprint Generator Agent_9675</strong> on IBM Consulting Advantage</div>
+
+
+  <h2>What Was the Goal?</h2>
+  <p>Take the user-approved mock blueprint from Agent 1 and turn it into a machine-executable technical specification — real SQL queries against the live SQLite database, field mappings, a data contract, and filter definitions — all returned as structured JSON that Agent 3 can act on.</p>
+
+
+  <h2>Where Agent 2 Fits</h2>
+  <table>
+    <thead><tr><th>Step</th><th>Agent</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td>1 → 2</td><td><span class="pill pill-blue">Agent 1</span> Mock Report Blueprint Agent</td><td>Visual mock blueprint (markdown + image)</td></tr>
+      <tr><td>2 → 3</td><td><span class="pill pill-purple">Agent 2</span> Report Blueprint Generator Agent_9675</td><td>SQL queries, field mappings, data contract (JSON)</td></tr>
+      <tr><td>3 → done</td><td><span class="pill pill-green">Agent 3</span> Live Report Generator Agent</td><td>Fully populated live report</td></tr>
+    </tbody>
+  </table>
+
+
+  <h2>What Agent 2 Receives</h2>
+  <p>The message sent to Agent 2 is assembled in <code>sendToNextAgent()</code> in <code>index.html</code> and contains three parts in a single plain-text string:</p>
+  <ul>
+    <li><strong>System instruction</strong> — tells the agent to produce SQL, field mappings, and a data contract.</li>
+    <li><strong>Original user prompt</strong> — the plain-English report requirement typed by the user.</li>
+    <li><strong>Approved blueprint text</strong> — the full markdown response from Agent 1 (extracted from <code>state.approvedResponse</code>).</li>
+    <li><strong>Live DB schema</strong> — fetched from <code>GET /api/db/tables</code> just before the call, so Agent 2 always sees the real table names, column names, types, row counts, and a sample row.</li>
+  </ul>
+
+
+  <h2>The Step-by-Step Flow</h2>
+
+  <div class="step-row">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <div class="step-title">User clicks "Send to Blueprint Generator" on the Approved screen</div>
+      <div class="step-desc">Triggers <code>sendToNextAgent()</code>. The button is disabled immediately to prevent double-submission.</div>
+    </div>
+  </div>
+
+  <div class="step-row">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <div class="step-title">Proxy fetches live DB schema (<code>GET /api/db/tables</code>)</div>
+      <div class="step-desc">Before calling Agent 2, the UI hits the local proxy's <code>/api/db/tables</code> endpoint, which runs <code>PRAGMA table_info</code> and <code>SELECT COUNT(*)</code> on every table. This schema block is appended to the message so Agent 2 never guesses column names.</div>
+    </div>
+  </div>
+
+  <div class="step-row">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <div class="step-title">Browser POSTs to <code>/api/agent2</code> on the local proxy</div>
+      <div class="step-desc">Same CORS-bypass pattern as Agent 1. The proxy attaches <code>Authorization: Bearer {clineApiKey}</code> and forwards to the ICA A2A endpoint for Agent 2: <code>/apis/v3/ica/agent-registry/e7c97f1d-c1ef-4f2e-8143-bd21517e6a39/a2a</code></div>
+    </div>
+  </div>
+
+  <div class="step-row">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <div class="step-title">Proxy sends a fresh JSON-RPC 2.0 <code>message/send</code> call</div>
+      <div class="step-desc">A new session ID prefixed <code>a2-</code> is used so Agent 2 gets a clean context — it does not need Agent 1's session history. The large concatenated message (blueprint + schema) is passed as a single <code>kind: "text"</code> part.</div>
+    </div>
+  </div>
+
+  <div class="step-row">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <div class="step-title">Agent 2 returns structured JSON inside <code>parts[0].text</code></div>
+      <div class="step-desc">The response travels back as: <code>result → message → parts[0] → text</code> — a JSON string (sometimes wrapped in a markdown code fence). The UI tries every candidate path and attempts <code>JSON.parse</code>, unwrapping any <code>```json ... ```</code> fence if needed.</div>
+    </div>
+  </div>
+
+  <div class="step-row">
+    <div class="step-num">6</div>
+    <div class="step-body">
+      <div class="step-title">UI detects and renders the Agent 2 output format</div>
+      <div class="step-desc"><code>isAgent2Output(r)</code> checks for <code>queries[]</code>, <code>fieldMappings[]</code>, or <code>dataContract</code>. If matched, <code>renderAgent2Output()</code> builds a rich card: a SQL block per query, a field-mapping table with confidence scores, a data contract table, and a filters/parameters table.</div>
+    </div>
+  </div>
+
+  <div class="step-row">
+    <div class="step-num">7</div>
+    <div class="step-body">
+      <div class="step-title"><span class="pill pill-purple">Blueprint screen</span> — SQL preview + two action buttons</div>
+      <div class="step-desc">
+        <span class="pill pill-green">▶ Run SQL Preview</span> — executes each SQL query via <code>POST /api/db/query</code> and renders results inline.<br>
+        <span class="pill pill-blue">⚡ Generate Live Report</span> — sends the full Agent 2 JSON + live query results to Agent 3.
+      </div>
+    </div>
+  </div>
+
+
+  <h2>Key Challenges Solved</h2>
+
+  <div class="challenge"><strong>Schema injection:</strong> Agent 2 would hallucinate column names without real schema context. Fixed by fetching <code>/api/db/tables</code> immediately before each call and appending the full schema block — table names, columns, types, row counts, and a sample row.</div>
+
+  <div class="challenge"><strong>Response extraction:</strong> Agent 2 sometimes returns JSON directly, sometimes inside a markdown <code>```json</code> fence, and sometimes nested one level deeper in the A2A envelope. The UI tries six candidate paths and falls back gracefully to raw string rendering if none parse.</div>
+
+  <div class="challenge"><strong>Fresh session vs carry-over:</strong> Reusing Agent 1's session ID caused Agent 2 to confuse context. Using a distinct <code>a2-{sessionId}</code> prefix ensures a clean LLM context every time.</div>
+
+  <div class="challenge"><strong>Large message size:</strong> The concatenated blueprint + schema can exceed 3 KB. ICA A2A accepts this without truncation as long as <code>Content-Length</code> is set correctly — the proxy computes <code>Buffer.byteLength(bodyStr)</code> for the header.</div>
+
+
+  <h2>Agent 2 Output Structure</h2>
+  <table>
+    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>report</code></td><td>object</td><td>Report name, domain, type</td></tr>
+      <tr><td><code>queries[]</code></td><td>array</td><td>Each query: <code>name</code>, <code>purpose</code>, <code>sql</code>, <code>parameters[]</code></td></tr>
+      <tr><td><code>fieldMappings[]</code></td><td>array</td><td>Report field → table/column + confidence score (0–1)</td></tr>
+      <tr><td><code>dataContract</code></td><td>object</td><td>Per-field type, nullable flag, source column</td></tr>
+      <tr><td><code>filters[]</code></td><td>array</td><td>Filter name, source column, type, default value</td></tr>
+      <tr><td><code>errors[]</code></td><td>array</td><td>Optional validation notes (non-blocking)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">Agent 2 uses the injected live schema to write SQL that references the <strong>exact</strong> column names in the SQLite database. The field-mapping confidence scores (shown in green/amber/red) let you instantly spot any field Agent 2 was less certain about before sending to Agent 3.</div>
+
+<footer>Made with IBM Bob &nbsp;·&nbsp; IBM Consulting Advantage — AI Report Builder</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,319 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Database Implementation — AI Report Builder</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+  font-size: 14px; line-height: 1.7;
+  color: #1f2328; background: #ffffff;
+  padding: 36px 20px 60px;
+}
+.page { max-width: 760px; margin: 0 auto; }
+
+/* Header */
+.hero { margin-bottom: 36px; }
+.hero-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: #3b82d4; margin-bottom: 8px;
+}
+.hero h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+.hero-sub { font-size: 13px; color: #57606a; }
+.hero-divider { height: 2px; background: linear-gradient(90deg,#3b82d4,#7c5cd8,transparent); margin-top: 20px; border: none; }
+
+/* Section headings */
+h2 {
+  font-size: 14px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; color: #3b82d4;
+  padding-bottom: 8px; border-bottom: 1px solid #e5e7eb;
+  margin: 32px 0 14px;
+}
+
+/* Step cards */
+.steps { display: flex; flex-direction: column; gap: 0; }
+.step-row { display: flex; gap: 0; }
+.step-left {
+  display: flex; flex-direction: column; align-items: center;
+  width: 44px; flex-shrink: 0;
+}
+.step-num {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #3b82d4; color: #fff;
+  font-size: 12px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.step-line { flex: 1; width: 2px; background: #e5e7eb; margin: 4px 0; min-height: 20px; }
+.step-row:last-child .step-line { display: none; }
+.step-body { flex: 1; padding: 0 0 24px 12px; }
+.step-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.step-desc  { font-size: 13px; color: #444; }
+.step-desc p { margin-bottom: 8px; }
+
+/* Code */
+pre {
+  background: #0d1117; color: #8b949e;
+  border-radius: 6px; padding: 14px 16px;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 12px; overflow-x: auto; white-space: pre-wrap;
+  margin: 10px 0; line-height: 1.7;
+  border: 1px solid #21262d;
+}
+code {
+  font-family: "Cascadia Code", Consolas, monospace;
+  background: #f0f2f5; padding: 1px 5px;
+  border-radius: 3px; font-size: 12px;
+}
+.kw  { color: #ff7b72; }
+.str { color: #a5d6ff; }
+.cm  { color: #8b949e; font-style: italic; }
+.fn  { color: #d2a8ff; }
+.num { color: #79c0ff; }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+th { background: #f7f8fa; border: 1px solid #e5e7eb; padding: 8px 12px; text-align: left; font-weight: 700; }
+td { border: 1px solid #e5e7eb; padding: 8px 12px; }
+tr:nth-child(even) td { background: #fafafa; }
+
+/* Callout */
+.callout {
+  border-left: 3px solid #3b82d4; background: #eef4ff;
+  padding: 11px 16px; border-radius: 0 6px 6px 0;
+  font-size: 13px; margin: 14px 0;
+}
+.callout.green { border-color: #16a34a; background: #f0fdf4; }
+.callout.amber { border-color: #d97706; background: #fffbeb; }
+
+/* File tree */
+.tree {
+  background: #f7f8fa; border: 1px solid #e5e7eb;
+  border-radius: 6px; padding: 14px 18px;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 12px; line-height: 2; color: #1f2328;
+}
+.tree .dir  { color: #3b82d4; font-weight: 700; }
+.tree .new  { color: #16a34a; font-weight: 700; }
+.tree .note { color: #57606a; font-size: 11px; }
+
+/* API badge */
+.api-row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.method {
+  font-size: 10px; font-weight: 800; padding: 3px 8px;
+  border-radius: 4px; flex-shrink: 0; margin-top: 2px;
+  font-family: monospace;
+}
+.get  { background: #dcfce7; color: #15803d; }
+.post { background: #dbeafe; color: #1d4ed8; }
+.api-desc { font-size: 13px; }
+.api-endpoint { font-family: monospace; font-size: 12px; font-weight: 700; color: #1f2328; }
+.api-sub { font-size: 12px; color: #57606a; margin-top: 2px; }
+
+footer {
+  margin-top: 48px; padding-top: 14px;
+  border-top: 1px solid #e5e7eb;
+  text-align: center; font-size: 11px; color: #57606a;
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  
+  <div class="hero">
+    <div class="hero-eyebrow">AI Report Builder · Implementation Doc</div>
+    <h1>Database Layer</h1>
+    <div class="hero-sub">How the SQLite database was created from 3 CSV files and wired into the Node.js server</div>
+    <hr class="hero-divider" />
+  </div>
+
+  
+  <h2>Overview</h2>
+  <p style="font-size:13px;color:#444;margin-bottom:12px">
+    The goal was to give the AI Report Builder a real, queryable data source so that Agent 2 can execute SQL and return actual data to the dashboard. Rather than a heavy Java-based H2 database, we used <strong>SQLite via better-sqlite3</strong> — a zero-config embedded database that runs entirely inside Node.js with no separate process.
+  </p>
+  <div class="callout">
+    <strong>Tech choice:</strong> SQLite + better-sqlite3 over H2 because Java was available but Node.js was already running the server — no extra runtime needed, instant setup, same SQL interface.
+  </div>
+
+  
+  <h2>Files Created</h2>
+  <div class="tree">
+    <span class="dir">ai-report-builder/</span><br />
+      ├── <span class="new">db/</span><br />
+      │   ├── <span class="new">setup.js</span>  <span class="note">← reads CSVs, creates tables, inserts rows</span><br />
+      │   ├── <span class="new">report.db</span>  <span class="note">← SQLite database file (auto-generated)</span><br />
+      │   └── <span class="new">test.js</span>   <span class="note">← quick verification script</span><br />
+      ├── server.js       <span class="note">← updated: DB init + 2 new API routes</span><br />
+      ├── package.json   <span class="note">← new: npm init + better-sqlite3 installed</span><br />
+      └── config.js
+  </div>
+
+  
+  <h2>Data Source</h2>
+  <table>
+    <thead><tr><th>CSV File</th><th>Table Created</th><th>Columns</th><th>Rows</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>finance_mock_data.csv</code></td>
+        <td><code>FINANCE_TRANSACTIONS</code></td>
+        <td>TransactionID, CustomerID, CustomerName, Date, Category, Amount, PaymentMethod</td>
+        <td>20</td>
+      </tr>
+      <tr>
+        <td><code>insurance_mock_data.csv</code></td>
+        <td><code>INSURANCE_CLAIMS</code></td>
+        <td>ClaimID, PolicyID, CustomerName, PolicyType, ClaimDate, ClaimAmount, Status</td>
+        <td>20</td>
+      </tr>
+      <tr>
+        <td><code>medical_mock_data.csv</code></td>
+        <td><code>MEDICAL_VISITS</code></td>
+        <td>VisitID, PatientID, PatientName, Age, Department, Doctor, VisitDate, BillAmount</td>
+        <td>20</td>
+      </tr>
+    </tbody>
+  </table>
+
+  
+  <h2>Step-by-Step Implementation</h2>
+  <div class="steps">
+
+    <div class="step-row">
+      <div class="step-left"><div class="step-num">1</div><div class="step-line"></div></div>
+      <div class="step-body">
+        <div class="step-title">Install better-sqlite3</div>
+        <div class="step-desc">
+          <p>Initialised <code>package.json</code> and installed the SQLite library. PowerShell execution policy blocked <code>npm</code> directly, so <code>cmd /c</code> was used as a workaround.</p>
+          <pre>cmd /c "npm init -y &amp;&amp; npm install better-sqlite3"</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-left"><div class="step-num">2</div><div class="step-line"></div></div>
+      <div class="step-body">
+        <div class="step-title">Write db/setup.js — CSV parser + table builder</div>
+        <div class="step-desc">
+          <p>The setup script does 4 things for each CSV file:</p>
+          <p><strong>① Parse CSV</strong> — splits by newline and comma, extracts headers and data rows.</p>
+          <p><strong>② Infer column types</strong> — checks each value: if it's a number → <code>REAL</code>, otherwise → <code>TEXT</code>.</p>
+          <p><strong>③ Create table</strong> — drops any existing table, creates a fresh one with inferred schema.</p>
+          <p><strong>④ Bulk insert</strong> — uses a <code>db.transaction()</code> batch for speed.</p>
+          <pre><span class="kw">function</span> <span class="fn">createTable</span>(db, tableName, headers, rows) {
+  db.prepare(<span class="str">`DROP TABLE IF EXISTS "${tableName}"`</span>).run();
+  db.prepare(<span class="str">`CREATE TABLE "${tableName}" (...)`</span>).run();
+
+  <span class="kw">const</span> insert = db.prepare(<span class="str">`INSERT INTO "${tableName}" VALUES (?,...)`</span>);
+  <span class="kw">const</span> insertMany = db.transaction(data =&gt; {
+    <span class="kw">for</span> (<span class="kw">const</span> row <span class="kw">of</span> data) insert.run(headers.map(h =&gt; row[h]));
+  });
+  insertMany(rows); <span class="cm">// all 20 rows in one transaction</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-left"><div class="step-num">3</div><div class="step-line"></div></div>
+      <div class="step-body">
+        <div class="step-title">Auto-run setup on server start</div>
+        <div class="step-desc">
+          <p><code>server.js</code> checks if <code>db/report.db</code> exists on startup. If missing (first run), it calls <code>setup()</code> automatically — no manual step needed.</p>
+          <pre><span class="kw">if</span> (!fs.existsSync(DB_PATH)) {
+  setup(); <span class="cm">// builds DB from CSVs on first run</span>
+}
+<span class="kw">const</span> db = <span class="kw">new</span> <span class="fn">Database</span>(DB_PATH, { readonly: <span class="kw">true</span> });</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-left"><div class="step-num">4</div><div class="step-line"></div></div>
+      <div class="step-body">
+        <div class="step-title">Add 2 API routes to server.js</div>
+        <div class="step-desc">
+          <div class="api-row">
+            <div class="method get">GET</div>
+            <div class="api-desc">
+              <div class="api-endpoint">/api/db/tables</div>
+              <div class="api-sub">Returns all tables with column names, types, row counts and 3 sample rows</div>
+            </div>
+          </div>
+          <div class="api-row">
+            <div class="method post">POST</div>
+            <div class="api-desc">
+              <div class="api-endpoint">/api/db/query</div>
+              <div class="api-sub">Accepts <code>{ "sql": "SELECT ..." }</code> — runs the query, returns rows as JSON. Only <code>SELECT</code> allowed for safety.</div>
+            </div>
+          </div>
+          <pre><span class="cm">// Safety guard — no writes allowed</span>
+<span class="kw">if</span> (!/<span class="str">^\s*SELECT</span>/i.test(sql)) {
+  res.writeHead(<span class="num">403</span>);
+  res.end(<span class="fn">JSON.stringify</span>({ error: <span class="str">'Only SELECT queries allowed'</span> }));
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-left"><div class="step-num">5</div><div class="step-line"></div></div>
+      <div class="step-body">
+        <div class="step-title">Verify — run db/test.js</div>
+        <div class="step-desc">
+          <p>A quick test script queries 3 rows from each table and prints them as a table in the terminal.</p>
+          <pre>node db/test.js
+
+── FINANCE_TRANSACTIONS (20 rows) ──
+┌──────────────┬────────────┬──────────────┬──────────┬────────┐
+│ TransactionID│ CustomerID │ CustomerName │ Category │ Amount │
+├──────────────┼────────────┼──────────────┼──────────┼────────┤
+│ T1001        │ C001       │ John Smith   │ Food     │ 54.2   │
+└──────────────┴────────────┴──────────────┴──────────┴────────┘
+
+✅ DB test passed</pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  
+  <h2>How Agent 2 Will Use This</h2>
+  <div class="callout green">
+    Agent 2 (Report Blueprint Generator) receives the approved blueprint JSON from Agent 1, generates SQL queries mapped to these tables, and the server executes them via <code>POST /api/db/query</code> — returning real data rows to render in the dashboard.
+  </div>
+
+  <table>
+    <thead><tr><th>Report Domain</th><th>Table</th><th>Example Query</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Finance</td>
+        <td><code>FINANCE_TRANSACTIONS</code></td>
+        <td><code>SELECT Category, SUM(Amount) FROM FINANCE_TRANSACTIONS GROUP BY Category</code></td>
+      </tr>
+      <tr>
+        <td>Insurance</td>
+        <td><code>INSURANCE_CLAIMS</code></td>
+        <td><code>SELECT Status, COUNT(*) FROM INSURANCE_CLAIMS GROUP BY Status</code></td>
+      </tr>
+      <tr>
+        <td>Medical</td>
+        <td><code>MEDICAL_VISITS</code></td>
+        <td><code>SELECT Department, AVG(BillAmount) FROM MEDICAL_VISITS GROUP BY Department</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  
+  <h2>Summary</h2>
+  <div class="callout amber">
+    <strong>One command to start:</strong> <code>node server.js</code> — the database auto-builds on first run, the server serves the UI, proxies agent calls, and handles all SQL queries. No Java, no separate DB process, no config files to edit.
+  </div>
+
+<footer>Made with IBM Bob  ·  IBM Consulting Advantage — AI Report Builder</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,216 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AI Report Builder — Architecture</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    background: #f7f8fa; color: #1f2328;
+    padding: 32px 20px 60px;
+  }
+  .page { max-width: 760px; margin: 0 auto; }
+
+  h1 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+  .sub { font-size: 12px; color: #57606a; margin-bottom: 32px; }
+
+  /* ── Lane labels ── */
+  .lane-row { display: flex; gap: 12px; margin-bottom: 12px; }
+  .lane-label {
+    width: 90px; flex-shrink: 0;
+    font-size: 10px; font-weight: 700; color: #57606a;
+    text-transform: uppercase; letter-spacing: .06em;
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 12px; border-right: 2px solid #e5e7eb;
+  }
+  .lane-content { flex: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  /* ── Boxes ── */
+  .box {
+    padding: 10px 14px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; text-align: center;
+    border: 1.5px solid; min-width: 100px;
+  }
+  .box.user    { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+  .box.ui      { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .box.server  { background: #faf5ff; border-color: #c4b5fd; color: #5b21b6; }
+  .box.agent   { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .box.db      { background: #f0f9ff; border-color: #7dd3fc; color: #0369a1; }
+  .box.gemini  { background: #fdf4ff; border-color: #e879f9; color: #86198f; }
+  .box.out     { background: #f0fdf4; border-color: #4ade80; color: #15803d; }
+  .box small   { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; opacity: .75; }
+
+  /* ── Arrows between lanes ── */
+  .arrow-row { display: flex; gap: 12px; margin-bottom: 4px; }
+  .arrow-spacer { width: 90px; flex-shrink: 0; border-right: 2px solid #e5e7eb; }
+  .arrow-body {
+    flex: 1; display: flex; align-items: center;
+    gap: 6px; padding: 0 4px;
+  }
+  .arr { color: #94a3b8; font-size: 18px; line-height: 1; }
+  .arr-label { font-size: 10px; color: #57606a; }
+
+  /* ── Big down arrow between sections ── */
+  .section-arrow {
+    text-align: center; font-size: 22px; color: #3b82d4;
+    margin: 4px 0 4px 102px; line-height: 1;
+  }
+
+  /* ── Section divider ── */
+  .section-title {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .08em; color: #3b82d4;
+    margin: 20px 0 10px 102px;
+    padding-bottom: 4px; border-bottom: 1px dashed #bfdbfe;
+  }
+
+  /* Legend */
+  .legend {
+    margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px;
+    padding-top: 16px; border-top: 1px solid #e5e7eb;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #57606a; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+  footer { margin-top: 32px; text-align: center; font-size: 11px; color: #57606a; padding-top: 14px; border-top: 1px solid #e5e7eb; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>AI Report Builder — Architecture</h1>
+  <div class="sub">IBM Consulting Advantage · Multi-Agent Workflow</div>
+
+  
+  <div class="section-title">① User Input</div>
+
+  <div class="lane-row">
+    <div class="lane-label">User</div>
+    <div class="lane-content">
+      <div class="box user">Browser<small>localhost:3000</small></div>
+      <span style="color:#94a3b8">→</span>
+      <div class="box ui">Describe Report<small>Plain English prompt</small></div>
+    </div>
+  </div>
+
+  <div class="section-arrow">↓</div>
+
+  
+  <div class="section-title">② Mock Blueprint Generation (Agent 1)</div>
+
+  <div class="lane-row">
+    <div class="lane-label">Frontend</div>
+    <div class="lane-content">
+      <div class="box ui">index.html<small>submitPrompt()</small></div>
+      <span style="color:#94a3b8">→</span>
+      <div class="box server">server.js<small>POST /api/agent</small></div>
+    </div>
+  </div>
+
+  <div class="arrow-row">
+    <div class="arrow-spacer"></div>
+    <div class="arrow-body"><span class="arr">↓</span><span class="arr-label">A2A · message/send</span></div>
+  </div>
+
+  <div class="lane-row">
+    <div class="lane-label">Agent 1</div>
+    <div class="lane-content">
+      <div class="box agent">Report Preview &amp; Approval Agent<small>Generates mock blueprint JSON</small></div>
+    </div>
+  </div>
+
+  <div class="arrow-row">
+    <div class="arrow-spacer"></div>
+    <div class="arrow-body"><span class="arr">↓</span><span class="arr-label">Mock blueprint response</span></div>
+  </div>
+
+  <div class="lane-row">
+    <div class="lane-label">Frontend</div>
+    <div class="lane-content">
+      <div class="box ui">Preview Screen<small>Approve / Reply / Correct</small></div>
+    </div>
+  </div>
+
+  <div class="section-arrow">↓  (User clicks Approve)</div>
+
+  
+  <div class="section-title">③ SQL Blueprint Generation (Agent 2)</div>
+
+  <div class="lane-row">
+    <div class="lane-label">Frontend</div>
+    <div class="lane-content">
+      <div class="box ui">sendToNextAgent()<small>Approved blueprint JSON</small></div>
+      <span style="color:#94a3b8">→</span>
+      <div class="box server">POST /api/agent2</div>
+    </div>
+  </div>
+
+  <div class="arrow-row">
+    <div class="arrow-spacer"></div>
+    <div class="arrow-body"><span class="arr">↓</span><span class="arr-label">A2A · message/send</span></div>
+  </div>
+
+  <div class="lane-row">
+    <div class="lane-label">Agent 2</div>
+    <div class="lane-content">
+      <div class="box agent">Report Blueprint Generator<small>SQL queries · Field mappings · Data contract</small></div>
+    </div>
+  </div>
+
+  <div class="section-arrow">↓</div>
+
+  
+  <div class="section-title">④ Live Report Generation (Agent 3)</div>
+
+  <div class="lane-row">
+    <div class="lane-label">Frontend</div>
+    <div class="lane-content">
+      <div class="box server">POST /api/db/query<small>Run SQL locally first</small></div>
+      <span style="color:#94a3b8">→</span>
+      <div class="box db">SQLite DB<small>Real data rows</small></div>
+    </div>
+  </div>
+
+  <div class="arrow-row">
+    <div class="arrow-spacer"></div>
+    <div class="arrow-body"><span class="arr">↓</span><span class="arr-label">Pre-executed results + blueprint</span></div>
+  </div>
+
+  <div class="lane-row">
+    <div class="lane-label">Agent 3</div>
+    <div class="lane-content">
+      <div class="box agent">Live Report Generator<small>Builds KPIs · Charts · Tables · Summary</small></div>
+      <span style="color:#94a3b8">+</span>
+      <div class="box gemini">Gemini Image Tool<small>Generates dashboard visual</small></div>
+    </div>
+  </div>
+
+  <div class="arrow-row">
+    <div class="arrow-spacer"></div>
+    <div class="arrow-body"><span class="arr">↓</span><span class="arr-label">renderAgent3Output() + Gemini image banner</span></div>
+  </div>
+
+  <div class="lane-row">
+    <div class="lane-label">Output</div>
+    <div class="lane-content">
+      <div class="box out">Live Dashboard<small>KPIs · Bar/Pie charts · Tables</small></div>
+      <span style="color:#94a3b8">+</span>
+      <div class="box gemini">AI Visual Banner<small>Google Gemini image</small></div>
+    </div>
+  </div>
+
+  
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#eff6ff;border:1.5px solid #93c5fd"></div>User / Browser</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f0fdf4;border:1.5px solid #86efac"></div>Frontend (index.html)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#faf5ff;border:1.5px solid #c4b5fd"></div>Proxy Server (server.js)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fff7ed;border:1.5px solid #fdba74"></div>ICA Agent (A2A)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f0f9ff;border:1.5px solid #7dd3fc"></div>SQLite Database</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fdf4ff;border:1.5px solid #e879f9"></div>Google Gemini Tool</div>
+  </div>
+
+  <footer>Made with IBM Bob  ·  IBM Consulting Advantage — AI Report Builder</footer>
+</div>
+</body>
+</html>
