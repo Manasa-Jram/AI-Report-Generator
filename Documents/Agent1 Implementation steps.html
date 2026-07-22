@@ -1,0 +1,143 @@
+
+<!-- saved from url=(0079)file:///C:/Users/ManasaJ/AppData/Local/Temp/bob-artifacts/flow-explanation.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<title>AI Report Builder — How It Was Built</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", system-ui, sans-serif; font-size: 14px; line-height: 1.7; color: #1f2328; background: #fff; padding: 36px 20px 60px; }
+  .page { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .sub { font-size: 13px; color: #57606a; margin-bottom: 32px; border-bottom: 1px solid #e5e7eb; padding-bottom: 16px; }
+  h2 { font-size: 15px; font-weight: 700; margin: 28px 0 8px; color: #0f62fe; }
+  p  { margin-bottom: 12px; }
+  ul { margin: 8px 0 12px 20px; }
+  li { margin-bottom: 5px; }
+  .step-row { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: #0f62fe; color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .step-body { flex: 1; }
+  .step-title { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+  .step-desc  { font-size: 13px; color: #444; }
+  code { font-family: Consolas, monospace; background: #f0f2f8; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 12px; margin: 0 2px; }
+  .pill-blue   { background: #dbeafe; color: #1d4ed8; }
+  .pill-green  { background: #dcfce7; color: #15803d; }
+  .pill-amber  { background: #fef3c7; color: #92400e; }
+  .pill-purple { background: #f3e8ff; color: #6b21a8; }
+  .callout { background: #eef4ff; border-left: 3px solid #0f62fe; padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 13px; margin: 14px 0; }
+  .challenge { background: #fff7ed; border-left: 3px solid #f59e0b; padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 13px; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 12px 0; }
+  th { background: #f7f8fa; border: 1px solid #e5e7eb; padding: 7px 10px; text-align: left; font-weight: 700; }
+  td { border: 1px solid #e5e7eb; padding: 7px 10px; }
+  footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid #e5e7eb; text-align: center; font-size: 11px; color: #57606a; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>AI Report Builder</h1>
+  <div class="sub">How the human-in-the-loop agent integration was built — <strong>Mock Report Blueprint Agent_de9d</strong> on IBM Consulting Advantage</div>
+
+  
+  <h2>What Was the Goal?</h2>
+  <p>Build a web application that lets a user describe a report in plain English, sends that prompt to an ICA agent, shows the agent's generated mock blueprint for review, and lets the user either approve it or refine it with corrections — all without leaving the browser.</p>
+
+  
+  <h2>Architecture: 3 Files</h2>
+  <table>
+    <thead><tr><th>File</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><code>index.html</code></td><td>Single-page UI — prompt input, preview panel, approval buttons, dashboard renderer</td></tr>
+      <tr><td><code>server.js</code></td><td>Node.js local proxy — forwards requests to ICA, bypasses browser CORS</td></tr>
+      <tr><td><code>config.js</code></td><td>Credentials only — endpoint URL and API keys, never touched by the UI</td></tr>
+    </tbody>
+  </table>
+
+  
+  <h2>The Human-in-the-Loop Flow</h2>
+
+  <div class="step-row">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <div class="step-title">User types a plain-text report requirement</div>
+      <div class="step-desc">No forms, no dropdowns — just a text area. E.g. "Hospital admissions report by department for Q1 with KPIs and a trend chart."</div>
+    </div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <div class="step-title">Browser POSTs to local proxy (<code>server.js</code>)</div>
+      <div class="step-desc">The browser cannot call ICA directly due to CORS. <code>server.js</code> acts as a thin proxy — it receives the request, attaches the Bearer token, and forwards it to ICA.</div>
+    </div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <div class="step-title">Proxy calls ICA A2A endpoint using JSON-RPC 2.0</div>
+      <div class="step-desc">The correct call format: <code>POST /apis/v3/ica/agent-registry/{uuid}/a2a</code> with <code>method: "message/send"</code>, a string <code>id</code>, and parts using <code>kind: "text"</code> (not <code>type</code>).</div>
+    </div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <div class="step-title">Agent responds with a mock blueprint + dashboard image</div>
+      <div class="step-desc">The agent returns markdown with an embedded image URL (hosted on IBM Cloud Object Storage), a data table, KPIs, and section descriptions.</div>
+    </div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <div class="step-title"><span class="pill pill-amber">Human Gate</span> User reviews the rendered preview</div>
+      <div class="step-desc">The UI renders the agent's markdown response — dashboard image, tables, bold text, bullet lists — as a visual preview card.</div>
+    </div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">6</div>
+    <div class="step-body">
+      <div class="step-title">Approve <em>or</em> Correct</div>
+      <div class="step-desc">
+        <span class="pill pill-green">✓ Approve</span> — moves to the final approved blueprint screen with session summary.<br>
+        <span class="pill pill-amber">✎ Correct</span> — user types what to change, the correction is appended to the original prompt, and the agent is called again with the same session ID. This loop repeats until approved.
+      </div>
+    </div>
+  </div>
+  <div class="step-row">
+    <div class="step-num">7</div>
+    <div class="step-body">
+      <div class="step-title">Approved blueprint is ready for the next agent</div>
+      <div class="step-desc">A "Send to Report Blueprint Generator Agent" button is wired to pass the approved session and blueprint to the next agent in the workflow.</div>
+    </div>
+  </div>
+
+  
+  <h2>Key Challenges Solved</h2>
+
+  <div class="challenge"><strong>CORS:</strong> Browsers block direct calls to ICA from localhost. Solved by adding a Node.js proxy (<code>server.js</code>) that makes the HTTPS call server-side.</div>
+
+  <div class="challenge"><strong>Finding the right endpoint:</strong> Tried <code>/invoke</code>, <code>/runs</code>, and <code>/task</code> — all returned 404 or 403. The correct path is <code>/apis/v3/ica/agent-registry/{uuid}/a2a</code>.</div>
+
+  <div class="challenge"><strong>Authentication:</strong> Three key types were available (plain API key, Cline plugin key, MCP access token). Systematic testing showed <strong>Bearer + Cline plugin key</strong> was the only combination that returned 200.</div>
+
+  <div class="challenge"><strong>Request body format:</strong> The A2A endpoint uses <strong>JSON-RPC 2.0</strong>. The API returned helpful validation errors: <code>id</code> must be a string, <code>method</code> must be <code>"message/send"</code>, message needs a <code>messageId</code>, and parts use <code>kind</code> not <code>type</code>.</div>
+
+  <div class="challenge"><strong>Response rendering:</strong> The agent returns markdown — including an <code>![image](url)</code> for the dashboard. The renderer parses this into an inline <code>&lt;img&gt;</code> tag, converts markdown tables to HTML tables, and handles bold text and bullet lists.</div>
+
+  
+  <h2>Final Working Configuration</h2>
+  <table>
+    <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Endpoint</td><td><code>https://servicesessentials.ibm.com/apis/v3/ica/agent-registry/{uuid}/a2a</code></td></tr>
+      <tr><td>Auth</td><td><code>Bearer {Cline plugin key}</code></td></tr>
+      <tr><td>Protocol</td><td>JSON-RPC 2.0 — <code>method: "message/send"</code></td></tr>
+      <tr><td>Session</td><td>Same <code>id</code> reused across correction iterations</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">The agent generates a <strong>real dashboard image</strong> (PNG hosted on IBM Cloud Object Storage) alongside structured report metadata. The UI renders this image inline as the mock preview, giving users a true visual of what their report will look like before approving.</div>
+
+<footer>Made with IBM Bob &nbsp;·&nbsp; IBM Consulting Advantage — AI Report Builder</footer>
+</div>
+
+
+</body></html>

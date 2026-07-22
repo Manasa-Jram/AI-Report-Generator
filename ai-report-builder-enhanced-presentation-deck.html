@@ -1,0 +1,2325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>AI Report Builder — Presentation Deck</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+        background: #0a0e1a;
+        color: #e2e8f4;
+        min-height: 100vh;
+        padding: 0 0 60px;
+      }
+      .page {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* ── slide wrapper ── */
+      .slide {
+        width: 100%;
+        aspect-ratio: 16/9;
+        position: relative;
+        overflow: hidden;
+        border-radius: 10px;
+        border: 1px solid #1e2f4a;
+        margin-bottom: 6px;
+      }
+      .section-label {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #3d5270;
+        text-align: center;
+        padding: 28px 0 10px;
+        margin: 0;
+      }
+
+      /* ══════════════════════════ SLIDE 1 — TITLE ══════════════════════════ */
+      .s1 {
+        background: #050810;
+      }
+      .s1-bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 65% 55% at 50% 38%,
+            rgba(59, 130, 246, 0.15) 0%,
+            transparent 68%
+          ),
+          radial-gradient(
+            ellipse 40% 40% at 82% 72%,
+            rgba(139, 92, 246, 0.12) 0%,
+            transparent 60%
+          );
+      }
+      .s1-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
+        background-size: 48px 48px;
+      }
+      .s1-content {
+        position: relative;
+        z-index: 2;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5%;
+        text-align: center;
+        gap: clamp(5px, 0.9%, 10px);
+      }
+      .s1-tag {
+        font-size: clamp(8px, 1vw, 12px);
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        color: #3b82f6;
+        text-transform: uppercase;
+        border: 1px solid rgba(59, 130, 246, 0.4);
+        padding: 4px 16px;
+        border-radius: 20px;
+      }
+      .s1-title {
+        font-size: clamp(28px, 5vw, 62px);
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: -0.02em;
+        line-height: 1.05;
+      }
+      .s1-title span {
+        color: #3b82f6;
+      }
+      .s1-sub {
+        font-size: clamp(10px, 1.5vw, 18px);
+        color: #7d96b8;
+      }
+      .s1-divider {
+        width: 52px;
+        height: 3px;
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+        border-radius: 2px;
+      }
+      .s1-names {
+        display: flex;
+        gap: clamp(8px, 1.8%, 22px);
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .name-pill {
+        font-size: clamp(9px, 1.1vw, 14px);
+        font-weight: 600;
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 6px 16px;
+        border-radius: 20px;
+        white-space: nowrap;
+      }
+      .s1-event {
+        font-size: clamp(8px, 0.9vw, 11px);
+        color: #3d5270;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      /* ══════════════════════════ DARK SLIDE BASE ══════════════════════════ */
+      .sdark {
+        background: #060a14;
+      }
+      .top-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+      }
+      .bar-red {
+        background: linear-gradient(90deg, #ef4444, #f59e0b);
+      }
+      .bar-purple {
+        background: linear-gradient(90deg, #8b5cf6, #3b82f6, #10b981);
+      }
+      .bar-blue {
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      }
+      .bar-amber {
+        background: linear-gradient(90deg, #f59e0b, #ef4444);
+      }
+      .bar-teal {
+        background: linear-gradient(90deg, #10b981, #3b82f6);
+      }
+      .sdark-body {
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: clamp(16px, 3%, 40px) clamp(20px, 4%, 54px);
+      }
+      .slide-label {
+        font-size: clamp(7px, 0.85vw, 10px);
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #57606a;
+        margin-bottom: clamp(2px, 0.5%, 6px);
+      }
+      .slide-heading {
+        font-size: clamp(14px, 2.4vw, 30px);
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: clamp(8px, 1.6%, 20px);
+        letter-spacing: -0.01em;
+        line-height: 1.2;
+      }
+      .slide-heading em {
+        font-style: normal;
+      }
+      .em-red {
+        color: #ef4444;
+      }
+      .em-blue {
+        color: #3b82f6;
+      }
+      .em-green {
+        color: #10b981;
+      }
+      .em-amber {
+        color: #f59e0b;
+      }
+      .em-purple {
+        color: #a78bfa;
+      }
+
+      /* ══════════════════════════ SLIDE 2 — PROBLEM ══════════════════════════ */
+      .problem-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(7px, 1.2%, 14px);
+        flex: 1;
+      }
+      .prob-card {
+        background: rgba(239, 68, 68, 0.06);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        border-radius: 8px;
+        padding: clamp(9px, 1.6%, 16px);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .prob-icon {
+        font-size: clamp(14px, 1.8vw, 22px);
+      }
+      .prob-title {
+        font-size: clamp(10px, 1.1vw, 13px);
+        font-weight: 700;
+        color: #fca5a5;
+      }
+      .prob-desc {
+        font-size: clamp(7px, 0.82vw, 10px);
+        color: #7d96b8;
+        line-height: 1.5;
+      }
+      .prob-stat {
+        margin-top: auto;
+        font-size: clamp(8px, 0.88vw, 11px);
+        font-weight: 700;
+        color: #ef4444;
+      }
+
+      /* ══════════════════════════ SLIDE 3 — ICA PIPELINE ══════════════════════════ */
+      .dot-bg {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(
+          circle,
+          rgba(100, 130, 180, 0.16) 1px,
+          transparent 1px
+        );
+        background-size: 24px 24px;
+        opacity: 0.5;
+      }
+      .flow-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(4px, 0.8%, 10px);
+      }
+      .flow-node {
+        border-radius: 8px;
+        padding: clamp(5px, 0.9%, 9px) clamp(9px, 1.5%, 16px);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: clamp(8px, 0.88vw, 11px);
+        font-weight: 600;
+        white-space: nowrap;
+        justify-content: center;
+      }
+      .fn-blue {
+        background: #eff6ff;
+        border: 1.5px solid #3b82f6;
+        color: #1d4ed8;
+      }
+      .fn-green {
+        background: #ecfdf5;
+        border: 1.5px solid #10b981;
+        color: #065f46;
+      }
+      .a2a-card {
+        background: #fff;
+        border: 1.5px solid #d0d5de;
+        border-radius: 10px;
+        width: clamp(120px, 16%, 185px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .a2a-card.active {
+        border-color: #ef4444;
+        border-width: 2px;
+      }
+      .a2a-hdr {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: clamp(4px, 0.7%, 7px) clamp(7px, 1.1%, 11px);
+        border-bottom: 1px solid #e5e7eb;
+        background: #fafafa;
+      }
+      .a2a-htitle {
+        font-size: clamp(8px, 0.88vw, 10px);
+        font-weight: 700;
+        color: #1f2328;
+      }
+      .a2a-body {
+        padding: clamp(5px, 0.8%, 8px) clamp(7px, 1.1%, 11px);
+      }
+      .a2a-lbl {
+        font-size: clamp(6px, 0.62vw, 7px);
+        font-weight: 600;
+        color: #57606a;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .a2a-val {
+        font-size: clamp(6px, 0.68vw, 9px);
+        color: #1f2328;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+      .a2a-badge {
+        display: inline-block;
+        font-size: clamp(5px, 0.58vw, 7px);
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 10px;
+        margin-top: 2px;
+      }
+      .b-blue {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .b-purple {
+        background: #ede9fe;
+        color: #5b21b6;
+      }
+      .b-green {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .a2a-out {
+        border-top: 1px solid #e5e7eb;
+        padding: clamp(3px, 0.5%, 5px) clamp(7px, 1.1%, 11px);
+        font-size: clamp(6px, 0.65vw, 8px);
+        color: #57606a;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .out-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .connector {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      .conn-line {
+        height: 2px;
+        width: clamp(8px, 1.2%, 18px);
+        background: #d0d5de;
+      }
+      .conn-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #6366f1;
+        border: 2px solid #fff;
+        flex-shrink: 0;
+      }
+      .cap-row {
+        display: flex;
+        justify-content: center;
+        gap: clamp(4px, 0.8%, 10px);
+        align-items: flex-start;
+      }
+      .cap-spacer {
+        flex-shrink: 0;
+        width: clamp(60px, 8%, 90px);
+      }
+      .cap-spacer-conn {
+        flex-shrink: 0;
+        width: clamp(18px, 2.8%, 36px);
+      }
+      .cap {
+        width: clamp(120px, 16%, 185px);
+        flex-shrink: 0;
+        text-align: center;
+      }
+      .cap-num {
+        font-size: clamp(6px, 0.72vw, 9px);
+        font-weight: 800;
+        color: #57606a;
+        letter-spacing: 0.06em;
+      }
+      .cap-text {
+        font-size: clamp(6px, 0.7vw, 9px);
+        color: #7d96b8;
+        line-height: 1.4;
+      }
+      .wf-legend {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(10px, 1.8%, 20px);
+        flex-wrap: wrap;
+      }
+      .leg-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: clamp(6px, 0.72vw, 9px);
+        color: #7d96b8;
+      }
+      .leg-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+      .s3w-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: clamp(8px, 1.6%, 18px);
+      }
+
+      /* ══════════════════════════ LIGHT SLIDE BASE ══════════════════════════ */
+      .slight {
+        background: #f0f4f8;
+      }
+      .slight-hdr {
+        background: #1a56a0;
+        padding: clamp(10px, 2%, 20px) clamp(20px, 4%, 40px);
+        display: flex;
+        align-items: center;
+      }
+      .slight-hdr-title {
+        font-size: clamp(11px, 1.6vw, 19px);
+        font-weight: 700;
+        color: #fff;
+        text-align: center;
+        width: 100%;
+      }
+      .slight-body {
+        height: calc(100% - clamp(38px, 6.5%, 64px));
+        display: flex;
+        gap: clamp(10px, 1.8%, 20px);
+        padding: clamp(10px, 2%, 20px) clamp(14px, 2.5%, 28px);
+      }
+      .col-left {
+        flex: 1;
+        min-width: 0;
+      }
+      .col-right {
+        width: clamp(136px, 26%, 240px);
+        flex-shrink: 0;
+      }
+      .white-card {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #d0d5de;
+        overflow: hidden;
+        height: 100%;
+      }
+      .wc-hdr {
+        background: #2d3748;
+        padding: clamp(6px, 1%, 10px) clamp(10px, 1.5%, 16px);
+      }
+      .wc-hdr-title {
+        font-size: clamp(8px, 0.9vw, 11px);
+        font-weight: 700;
+        color: #fff;
+      }
+      .wc-body {
+        padding: clamp(8px, 1.4%, 14px) clamp(10px, 1.5%, 16px);
+      }
+
+      /* ── KPI row ── */
+      .kpi-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: clamp(5px, 0.9%, 10px);
+        margin-bottom: clamp(6px, 1.1%, 12px);
+      }
+      .kpi-box {
+        background: #ebf4ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 8px;
+        padding: clamp(5px, 0.9%, 10px);
+        text-align: center;
+      }
+      .kpi-val {
+        font-size: clamp(11px, 1.5vw, 19px);
+        font-weight: 800;
+        color: #1a56a0;
+      }
+      .kpi-lbl {
+        font-size: clamp(6px, 0.7vw, 9px);
+        color: #6b7280;
+        margin-top: 2px;
+      }
+
+      /* ── mini charts ── */
+      .chart-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(5px, 0.9%, 10px);
+        margin-bottom: clamp(6px, 1.1%, 12px);
+      }
+      .chart-box {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: clamp(5px, 0.9%, 10px);
+      }
+      .chart-title {
+        font-size: clamp(6px, 0.7vw, 9px);
+        font-weight: 700;
+        color: #1f2328;
+        margin-bottom: 4px;
+      }
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        height: clamp(28px, 4%, 48px);
+      }
+      .bar {
+        background: #1a56a0;
+        border-radius: 2px 2px 0 0;
+        flex: 1;
+      }
+      .pie-wrap {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: clamp(28px, 4%, 48px);
+      }
+      .mini-table {
+        width: 100%;
+      }
+      .mini-table th {
+        font-size: clamp(5px, 0.62vw, 8px);
+        font-weight: 700;
+        color: #6b7280;
+        padding: 2px 4px;
+        border-bottom: 1px solid #e5e7eb;
+        text-align: left;
+      }
+      .mini-table td {
+        font-size: clamp(5px, 0.6vw, 7px);
+        color: #374151;
+        padding: 2px 4px;
+        border-bottom: 1px solid #f3f4f6;
+      }
+
+      /* ── mockup review panel ── */
+      .review-panel {
+        background: #fff;
+        border-radius: 12px;
+        border: 2px solid #1a56a0;
+        padding: clamp(8px, 1.4%, 14px);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(4px, 0.7%, 8px);
+      }
+      .review-title {
+        font-size: clamp(9px, 1.1vw, 13px);
+        font-weight: 700;
+        color: #1a56a0;
+        text-align: center;
+        margin-bottom: 2px;
+      }
+      .review-item {
+        background: #f3f4f6;
+        border-radius: 6px;
+        padding: clamp(4px, 0.7%, 7px) clamp(6px, 1%, 10px);
+      }
+      .review-item-label {
+        font-size: clamp(6px, 0.7vw, 8px);
+        font-weight: 700;
+        color: #1f2328;
+      }
+      .review-item-val {
+        font-size: clamp(5px, 0.62vw, 8px);
+        color: #6b7280;
+        margin-top: 1px;
+      }
+      .btn-approve {
+        background: #16a34a;
+        color: #fff;
+        border-radius: 6px;
+        padding: clamp(5px, 0.9%, 9px);
+        text-align: center;
+        font-size: clamp(7px, 0.82vw, 10px);
+        font-weight: 700;
+        margin-top: auto;
+      }
+      .btn-modify {
+        background: #fff;
+        border: 1px solid #d0d5de;
+        border-radius: 6px;
+        padding: clamp(4px, 0.7%, 7px);
+        text-align: center;
+        font-size: clamp(7px, 0.82vw, 10px);
+        color: #374151;
+      }
+
+      /* ── nl input ── */
+      .nl-q {
+        font-size: clamp(8px, 0.92vw, 11px);
+        font-weight: 700;
+        color: #1f2328;
+        margin-bottom: 4px;
+      }
+      .nl-input-box {
+        background: #f9fafb;
+        border: 2px solid #1a56a0;
+        border-radius: 8px;
+        padding: clamp(6px, 1%, 12px);
+        font-size: clamp(7px, 0.8vw, 10px);
+        color: #374151;
+        line-height: 1.5;
+        font-style: italic;
+      }
+      .ai-understood {
+        background: #f0fdf4;
+        border: 1px solid #86efac;
+        border-radius: 8px;
+        padding: clamp(5px, 0.9%, 10px);
+        margin-top: clamp(5px, 0.9%, 10px);
+      }
+      .ai-understood-title {
+        font-size: clamp(7px, 0.8vw, 10px);
+        font-weight: 700;
+        color: #15803d;
+        margin-bottom: 4px;
+      }
+      .ai-understood li {
+        font-size: clamp(6px, 0.7vw, 9px);
+        color: #374151;
+        margin-left: 14px;
+        line-height: 1.6;
+      }
+
+      /* ── SQL panel ── */
+      .sql-panel {
+        background: #1a2035;
+        border-radius: 12px;
+        border: 1px solid #2d3748;
+        padding: clamp(8px, 1.4%, 14px);
+        height: 100%;
+        overflow: hidden;
+      }
+      .sql-title {
+        font-size: clamp(8px, 0.9vw, 11px);
+        font-weight: 700;
+        color: #f59e0b;
+        margin-bottom: 6px;
+      }
+      .sql-code {
+        font-family: "Consolas", "Courier New", monospace;
+        font-size: clamp(6px, 0.7vw, 9px);
+        line-height: 1.6;
+        color: #4ade80;
+      }
+      .sql-key {
+        color: #60a5fa;
+      }
+      .sql-fn {
+        color: #f472b6;
+      }
+      .sql-str {
+        color: #fbbf24;
+      }
+
+      /* ── db panel ── */
+      .db-panel {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #d0d5de;
+        padding: clamp(8px, 1.4%, 14px);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(5px, 0.9%, 9px);
+      }
+      .db-title {
+        font-size: clamp(8px, 0.92vw, 11px);
+        font-weight: 700;
+        color: #1f2328;
+        margin-bottom: 4px;
+      }
+      .db-item {
+        border-radius: 7px;
+        padding: clamp(5px, 0.9%, 9px);
+        border: 1.5px solid;
+      }
+      .db-item.green {
+        border-color: #16a34a;
+      }
+      .db-item.blue {
+        border-color: #1a56a0;
+      }
+      .db-item.amber {
+        border-color: #d97706;
+      }
+      .db-item.red {
+        border-color: #dc2626;
+      }
+      .db-item-name {
+        font-size: clamp(8px, 0.9vw, 11px);
+        font-weight: 700;
+      }
+      .db-item.green .db-item-name {
+        color: #16a34a;
+      }
+      .db-item.blue .db-item-name {
+        color: #1a56a0;
+      }
+      .db-item.amber .db-item-name {
+        color: #d97706;
+      }
+      .db-item.red .db-item-name {
+        color: #dc2626;
+      }
+      .db-item-tables {
+        font-size: clamp(6px, 0.7vw, 8px);
+        color: #6b7280;
+        margin-top: 2px;
+      }
+
+      /* ══════════════════════════ SLIDE — BOB ══════════════════════════ */
+      .bob-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(8px, 1.4%, 16px);
+        flex: 1;
+      }
+      .bob-card {
+        border-radius: 8px;
+        padding: clamp(9px, 1.6%, 16px);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .bc-amber {
+        background: rgba(245, 158, 11, 0.07);
+        border: 1px solid rgba(245, 158, 11, 0.25);
+      }
+      .bc-blue {
+        background: rgba(59, 130, 246, 0.07);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+      }
+      .bc-green {
+        background: rgba(16, 185, 129, 0.07);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+      }
+      .bc-purple {
+        background: rgba(139, 92, 246, 0.07);
+        border: 1px solid rgba(139, 92, 246, 0.25);
+      }
+      .bob-card-title {
+        font-size: clamp(9px, 1vw, 12px);
+        font-weight: 700;
+      }
+      .bc-amber .bob-card-title {
+        color: #f59e0b;
+      }
+      .bc-blue .bob-card-title {
+        color: #60a5fa;
+      }
+      .bc-green .bob-card-title {
+        color: #34d399;
+      }
+      .bc-purple .bob-card-title {
+        color: #a78bfa;
+      }
+      .bob-card-desc {
+        font-size: clamp(7px, 0.8vw, 10px);
+        color: #7d96b8;
+        line-height: 1.5;
+      }
+      .bob-card-stat {
+        margin-top: auto;
+        font-size: clamp(7px, 0.8vw, 10px);
+        font-weight: 700;
+      }
+      .bc-amber .bob-card-stat {
+        color: #f59e0b;
+      }
+      .bc-blue .bob-card-stat {
+        color: #60a5fa;
+      }
+      .bc-green .bob-card-stat {
+        color: #34d399;
+      }
+      .bc-purple .bob-card-stat {
+        color: #a78bfa;
+      }
+
+      /* ══════════════════════════ SLIDE — ROI ══════════════════════════ */
+      .s-roi-body {
+        height: calc(100% - clamp(38px, 6.5%, 64px));
+        display: flex;
+        flex-direction: column;
+        padding: clamp(10px, 2%, 20px) clamp(16px, 3%, 32px);
+        gap: clamp(8px, 1.5%, 16px);
+      }
+      .roi-kpi-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: clamp(7px, 1.2%, 14px);
+      }
+      .roi-kpi {
+        background: #fff;
+        border-radius: 10px;
+        border: 2px solid;
+        padding: clamp(8px, 1.4%, 14px);
+        text-align: center;
+      }
+      .roi-kpi.blue {
+        border-color: #1a56a0;
+      }
+      .roi-kpi.green {
+        border-color: #16a34a;
+      }
+      .roi-kpi.amber {
+        border-color: #d97706;
+      }
+      .roi-kpi.red {
+        border-color: #dc2626;
+      }
+      .roi-kpi-val {
+        font-size: clamp(18px, 3.2vw, 42px);
+        font-weight: 800;
+      }
+      .roi-kpi.blue .roi-kpi-val {
+        color: #1a56a0;
+      }
+      .roi-kpi.green .roi-kpi-val {
+        color: #16a34a;
+      }
+      .roi-kpi.amber .roi-kpi-val {
+        color: #d97706;
+      }
+      .roi-kpi.red .roi-kpi-val {
+        color: #dc2626;
+      }
+      .roi-kpi-lbl {
+        font-size: clamp(7px, 0.82vw, 11px);
+        color: #6b7280;
+        margin-top: 3px;
+      }
+      .roi-table-title {
+        font-size: clamp(9px, 1.1vw, 13px);
+        font-weight: 700;
+        color: #1f2328;
+        text-align: center;
+      }
+      .roi-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: clamp(7px, 0.8vw, 10px);
+      }
+      .roi-table th {
+        background: #1a56a0;
+        color: #fff;
+        padding: clamp(5px, 0.9%, 9px) clamp(8px, 1.3%, 14px);
+        text-align: left;
+        font-weight: 700;
+      }
+      .roi-table td {
+        padding: clamp(4px, 0.7%, 8px) clamp(8px, 1.3%, 14px);
+        border-bottom: 1px solid #e5e7eb;
+        color: #374151;
+        text-align: left;
+      }
+      .roi-table tr:nth-child(even) td {
+        background: #f9fafb;
+      }
+      .saving {
+        color: #16a34a;
+        font-weight: 700;
+      }
+
+      /* ══════════════════════════ SLIDE — AGENTS DETAIL ══════════════════════════ */
+      .agents-body {
+        display: flex;
+        gap: clamp(10px, 1.8%, 22px);
+        flex: 1;
+        align-items: stretch;
+      }
+      .agents-left {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(5px, 0.9%, 10px);
+      }
+      .agents-right {
+        width: clamp(110px, 24%, 210px);
+        background: rgba(59, 130, 246, 0.05);
+        border: 1px solid rgba(59, 130, 246, 0.15);
+        border-radius: 8px;
+        padding: clamp(9px, 1.6%, 16px);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(5px, 0.9%, 12px);
+      }
+      .agent-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid #1e2f4a;
+        border-radius: 8px;
+        padding: clamp(7px, 1.2%, 13px) clamp(9px, 1.5%, 16px);
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+      }
+      .agent-num {
+        width: clamp(18px, 2vw, 26px);
+        height: clamp(18px, 2vw, 26px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(7px, 0.82vw, 10px);
+        font-weight: 800;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .an-1 .agent-num {
+        background: rgba(59, 130, 246, 0.2);
+        color: #60a5fa;
+      }
+      .an-2 .agent-num {
+        background: rgba(139, 92, 246, 0.2);
+        color: #a78bfa;
+      }
+      .an-3 .agent-num {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+      }
+      .agent-name {
+        font-size: clamp(8px, 0.92vw, 11px);
+        font-weight: 700;
+        color: #e2e8f4;
+      }
+      .agent-role {
+        font-size: clamp(6px, 0.76vw, 9px);
+        color: #57606a;
+        line-height: 1.4;
+        margin-top: 1px;
+      }
+      .down-arrow {
+        text-align: center;
+        color: #1e2f4a;
+        font-size: clamp(9px, 1.1vw, 13px);
+        line-height: 1;
+      }
+      .right-title {
+        font-size: clamp(7px, 0.82vw, 10px);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #57606a;
+        margin-bottom: 1px;
+      }
+      .tech-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: clamp(6px, 0.76vw, 10px);
+        color: #7d96b8;
+      }
+      .tech-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .outcome-box {
+        background: rgba(16, 185, 129, 0.07);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        border-radius: 6px;
+        padding: clamp(5px, 0.9%, 10px);
+      }
+      .outcome-label {
+        font-size: clamp(6px, 0.72vw, 9px);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #34d399;
+        margin-bottom: 2px;
+      }
+      .outcome-text {
+        font-size: clamp(6px, 0.76vw, 10px);
+        color: #7d96b8;
+        line-height: 1.5;
+      }
+
+      /* ══════════════════════════ SLIDE — BEFORE / AFTER ══════════════════════════ */
+      .ba-body {
+        display: flex;
+        gap: clamp(12px, 2%, 28px);
+        padding: 0 clamp(20px, 4%, 48px) clamp(10px, 1.8%, 20px);
+        height: calc(100% - clamp(72px, 12%, 112px));
+      }
+      .ba-col {
+        flex: 1;
+        border-radius: clamp(8px, 1.2%, 16px);
+        padding: clamp(8px, 1.4%, 16px) clamp(10px, 1.8%, 20px);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(4px, 0.7%, 8px);
+      }
+      .ba-before {
+        background: rgba(120, 20, 20, 0.35);
+        border: 2px solid rgba(220, 38, 38, 0.5);
+      }
+      .ba-after {
+        background: rgba(10, 60, 30, 0.45);
+        border: 2px solid rgba(22, 163, 74, 0.5);
+      }
+      .ba-col-title {
+        font-size: clamp(10px, 1.3vw, 16px);
+        font-weight: 800;
+        text-align: center;
+        margin-bottom: clamp(2px, 0.4%, 6px);
+      }
+      .ba-before .ba-col-title {
+        color: #ef4444;
+      }
+      .ba-after .ba-col-title {
+        color: #22c55e;
+      }
+      .ba-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: clamp(7px, 0.85vw, 11px);
+        color: #e2e8f4;
+      }
+      .ba-x {
+        color: #ef4444;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .ba-check {
+        color: #22c55e;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .ba-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: clamp(18px, 2.8vw, 36px);
+        color: #f59e0b;
+        font-weight: 900;
+      }
+
+      /* ══════════════════════════ SLIDE — ROADMAP ══════════════════════════ */
+      .roadmap-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: clamp(10px, 1.8%, 20px);
+        flex: 1;
+      }
+      .rm-card {
+        border-radius: 10px;
+        padding: clamp(10px, 1.8%, 18px);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(5px, 0.9%, 9px);
+      }
+      .rm-now {
+        background: rgba(16, 185, 129, 0.07);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+      }
+      .rm-next {
+        background: rgba(59, 130, 246, 0.07);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+      }
+      .rm-later {
+        background: rgba(139, 92, 246, 0.07);
+        border: 1px solid rgba(139, 92, 246, 0.25);
+      }
+      .rm-phase {
+        font-size: clamp(7px, 0.78vw, 9px);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 2px;
+      }
+      .rm-now .rm-phase {
+        color: #34d399;
+      }
+      .rm-next .rm-phase {
+        color: #60a5fa;
+      }
+      .rm-later .rm-phase {
+        color: #a78bfa;
+      }
+      .rm-title {
+        font-size: clamp(11px, 1.4vw, 16px);
+        font-weight: 800;
+        color: #fff;
+      }
+      .rm-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        font-size: clamp(7px, 0.82vw, 10px);
+        color: #7d96b8;
+      }
+      .rm-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: clamp(5px, 0.6em, 7px);
+      }
+      .rm-now .rm-dot {
+        background: #34d399;
+      }
+      .rm-next .rm-dot {
+        background: #60a5fa;
+      }
+      .rm-later .rm-dot {
+        background: #a78bfa;
+      }
+
+      /* ══════════════════════════ FOOTER ══════════════════════════ */
+      footer {
+        margin-top: 32px;
+        padding: 14px 0;
+        border-top: 1px solid #1e2f4a;
+        text-align: center;
+        font-size: 11px;
+        color: #3d5270;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <!-- ════════════════════ SLIDE 1 — TITLE ════════════════════ -->
+      <p class="section-label" style="padding-top: 32px">Slide 1 — Title</p>
+      <div class="slide s1">
+        <div class="s1-bg"></div>
+        <div class="s1-grid"></div>
+        <div class="s1-content">
+          <div class="s1-tag">
+            IBM WatsonX Challenge · IBM Consulting Advantage
+          </div>
+          <div class="s1-title">AI <span>Report</span> Builder</div>
+          <div class="s1-sub">
+            Plain English In &nbsp;·&nbsp; Live Dashboard Out
+          </div>
+          <div class="s1-divider"></div>
+          <div class="s1-names">
+            <span class="name-pill">Manasa J</span>
+            <span class="name-pill">Venkatesh Tatavarthy</span>
+            <span class="name-pill">Ashok Palbandla</span>
+          </div>
+        </div>
+        <div>
+          <div class="s1-event">IBM WatsonX Challenge &nbsp;|&nbsp; 2026</div>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SLIDE 2 — PROBLEM ════════════════════ -->
+      <p class="section-label">Slide 2 — The Problem</p>
+      <div class="slide sdark">
+        <div class="top-bar bar-red"></div>
+        <div class="sdark-body">
+          <div class="slide-label">The Problem</div>
+          <div class="slide-heading">
+            Creating business reports is
+            <em class="em-red">repetitive, slow,</em> and requires too many
+            teams
+          </div>
+          <div class="problem-grid">
+            <div class="prob-card">
+              <div class="prob-icon">📋</div>
+              <div class="prob-title">Business Analysts</div>
+              <div class="prob-desc">
+                Define requirements and iterate repeatedly whenever stakeholders
+                change their mind — no single source of truth.
+              </div>
+              <div class="prob-stat">Multiple rounds of rework</div>
+            </div>
+            <div class="prob-card">
+              <div class="prob-icon">💻</div>
+              <div class="prob-title">Developers Write SQL</div>
+              <div class="prob-desc">
+                Every report request creates a developer dependency. Queries
+                must be written, reviewed, and revised by hand.
+              </div>
+              <div class="prob-stat">Hours per report, per change</div>
+            </div>
+            <div class="prob-card">
+              <div class="prob-icon">🗄️</div>
+              <div class="prob-title">Data Engineers Retrieve Data</div>
+              <div class="prob-desc">
+                Data must be extracted, transformed, and prepared separately —
+                adding pipeline delays before any insight is visible.
+              </div>
+              <div class="prob-stat">Separate pipeline for every report</div>
+            </div>
+            <div class="prob-card">
+              <div class="prob-icon">📊</div>
+              <div class="prob-title">BI Developers Build Dashboards</div>
+              <div class="prob-desc">
+                Final dashboards are hand-crafted in BI tools. Any layout change
+                means rebuilding from scratch — killing agility.
+              </div>
+              <div class="prob-stat">Entire team needed per report</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SLIDE 3 — ICA PIPELINE ════════════════════ -->
+      <p class="section-label">Slide 3 — ICA Agentic Pipeline</p>
+      <div class="slide sdark">
+        <div class="dot-bg"></div>
+        <div class="top-bar bar-purple"></div>
+        <div class="sdark-body">
+          <div class="slide-label" style="position: relative; z-index: 2">
+            Solution — Built on IBM ICA Agentic App Studio
+          </div>
+          <div
+            class="slide-heading"
+            style="
+              position: relative;
+              z-index: 2;
+              font-size: clamp(12px, 1.9vw, 22px);
+              margin-bottom: clamp(6px, 1.2%, 14px);
+            "
+          >
+            Three A2A Agents · One Agentic Pipeline · One Live Dashboard
+          </div>
+          <div class="s3w-body">
+            <div class="flow-row">
+              <div class="flow-node fn-blue">User Request</div>
+              <div class="connector">
+                <div class="conn-line"></div>
+                <div class="conn-dot"></div>
+                <div class="conn-line"></div>
+              </div>
+
+              <div class="a2a-card active">
+                <div class="a2a-hdr">
+                  <span style="font-size: 10px">⚙️</span
+                  ><span class="a2a-htitle">A2A Agent</span>
+                </div>
+                <div class="a2a-body">
+                  <div style="margin-bottom: 3px">
+                    <div class="a2a-lbl">Agent 1</div>
+                    <div class="a2a-val">
+                      Report Preview &amp; Approval Agent
+                    </div>
+                  </div>
+                  <div>
+                    <span class="a2a-badge b-blue"
+                      >Blueprint · Mock · Approval</span
+                    >
+                  </div>
+                </div>
+                <div class="a2a-out">
+                  <div class="out-dot" style="background: #3b82f6"></div>
+                  Approved Blueprint
+                </div>
+              </div>
+              <div class="connector">
+                <div class="conn-line"></div>
+                <div class="conn-dot"></div>
+                <div class="conn-line"></div>
+              </div>
+
+              <div class="a2a-card">
+                <div class="a2a-hdr">
+                  <span style="font-size: 10px">⚙️</span
+                  ><span class="a2a-htitle">A2A Agent</span>
+                </div>
+                <div class="a2a-body">
+                  <div style="margin-bottom: 3px">
+                    <div class="a2a-lbl">Agent 2</div>
+                    <div class="a2a-val">Report Blueprint Generator Agent</div>
+                  </div>
+                  <div>
+                    <span class="a2a-badge b-purple">SQL + Data Contract</span>
+                  </div>
+                </div>
+                <div class="a2a-out">
+                  <div class="out-dot" style="background: #8b5cf6"></div>
+                  SQL Queries
+                </div>
+              </div>
+              <div class="connector">
+                <div class="conn-line"></div>
+                <div class="conn-dot"></div>
+                <div class="conn-line"></div>
+              </div>
+
+              <div class="a2a-card">
+                <div class="a2a-hdr">
+                  <span style="font-size: 10px">⚙️</span
+                  ><span class="a2a-htitle">A2A Agent</span>
+                </div>
+                <div class="a2a-body">
+                  <div style="margin-bottom: 3px">
+                    <div class="a2a-lbl">Agent 3</div>
+                    <div class="a2a-val">Live Report Generator Agent</div>
+                  </div>
+                  <div>
+                    <span class="a2a-badge b-green">Live Dashboard Render</span>
+                  </div>
+                </div>
+                <div class="a2a-out">
+                  <div class="out-dot" style="background: #10b981"></div>
+                  Final Report
+                </div>
+              </div>
+              <div class="connector">
+                <div class="conn-line"></div>
+                <div class="conn-dot"></div>
+                <div class="conn-line"></div>
+              </div>
+              <div class="flow-node fn-green">Dashboard</div>
+            </div>
+
+            <div class="cap-row">
+              <div class="cap-spacer"></div>
+              <div class="cap-spacer-conn"></div>
+              <div class="cap">
+                <div class="cap-num">AGENT 1</div>
+                <div class="cap-text">
+                  Takes request → generates mock → user reviews &amp; approves
+                </div>
+              </div>
+              <div class="cap-spacer-conn"></div>
+              <div class="cap">
+                <div class="cap-num">AGENT 2</div>
+                <div class="cap-text">
+                  Approved blueprint → optimized SQL + typed data contract
+                </div>
+              </div>
+              <div class="cap-spacer-conn"></div>
+              <div class="cap">
+                <div class="cap-num">AGENT 3</div>
+                <div class="cap-text">
+                  Executes SQL on live DB → fully populated dashboard
+                </div>
+              </div>
+              <div class="cap-spacer-conn"></div>
+              <div class="cap-spacer"></div>
+            </div>
+
+            <div class="wf-legend">
+              <div class="leg-item">
+                <div class="leg-dot" style="background: #8b5cf6"></div>
+                IBM ICA Agentic App Studio
+              </div>
+              <div class="leg-item">
+                <div class="leg-dot" style="background: #6366f1"></div>
+                A2A Protocol (JSON-RPC)
+              </div>
+              <div class="leg-item">
+                <div class="leg-dot" style="background: #ef4444"></div>
+                Active node
+              </div>
+              <div class="leg-item">
+                <div class="leg-dot" style="background: #10b981"></div>
+                Live output
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SLIDE 4 — STEP 1: NL INPUT ════════════════════ -->
+      <p class="section-label">Slide 4 — Step 1: Natural Language Input</p>
+      <div class="slide slight">
+        <div class="slight-hdr">
+          <div class="slight-hdr-title">
+            STEP 1: Natural Language Input — Just Describe What You Need
+          </div>
+        </div>
+        <div class="slight-body">
+          <div class="col-left">
+            <div class="white-card">
+              <div class="wc-hdr">
+                <div class="wc-hdr-title">
+                  AI Report Builder — Create New Report
+                </div>
+              </div>
+              <div
+                class="wc-body"
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: clamp(5px, 0.9%, 10px);
+                "
+              >
+                <div class="nl-q">What report would you like to create?</div>
+                <div class="nl-input-box">
+                  "Create a monthly banking transaction report showing total
+                  transaction amount, transaction count, average transaction
+                  value, spend by category, daily transaction trend, and a top
+                  10 transactions table."
+                </div>
+                <div class="ai-understood">
+                  <div class="ai-understood-title">AI UNDERSTOOD:</div>
+                  <ul>
+                    <li>Domain: Banking (TRANSACTION · CUSTOMER)</li>
+                    <li>KPIs: Total Amount · Transaction Count · Avg Value</li>
+                    <li>
+                      Charts: Pie (Spend by Category) + Line (Daily Trend)
+                    </li>
+                    <li>Table: Top 10 transactions by amount</li>
+                    <li>Period: Monthly · Confidence: 96%</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-right">
+            <div
+              style="
+                background: #fff;
+                border-radius: 12px;
+                border: 1px solid #d0d5de;
+                padding: clamp(7px, 1.2%, 12px);
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: clamp(5px, 0.9%, 9px);
+              "
+            >
+              <div
+                style="
+                  font-size: clamp(9px, 1.1vw, 13px);
+                  font-weight: 700;
+                  color: #1a56a0;
+                  text-align: center;
+                  margin-bottom: 2px;
+                "
+              >
+                Supported Domains
+              </div>
+              <div
+                style="
+                  border-radius: 7px;
+                  padding: clamp(5px, 0.9%, 9px);
+                  border: 1.5px solid #16a34a;
+                "
+              >
+                <div
+                  style="
+                    font-size: clamp(8px, 0.9vw, 11px);
+                    font-weight: 700;
+                    color: #16a34a;
+                  "
+                >
+                  Banking
+                </div>
+                <div
+                  style="
+                    font-size: clamp(6px, 0.7vw, 8px);
+                    color: #6b7280;
+                    margin-top: 2px;
+                  "
+                >
+                  TRANSACTION · CUSTOMER
+                </div>
+              </div>
+              <div
+                style="
+                  border-radius: 7px;
+                  padding: clamp(5px, 0.9%, 9px);
+                  border: 1.5px solid #1a56a0;
+                "
+              >
+                <div
+                  style="
+                    font-size: clamp(8px, 0.9vw, 11px);
+                    font-weight: 700;
+                    color: #1a56a0;
+                  "
+                >
+                  Healthcare
+                </div>
+                <div
+                  style="
+                    font-size: clamp(6px, 0.7vw, 8px);
+                    color: #6b7280;
+                    margin-top: 2px;
+                  "
+                >
+                  PATIENT · DOCTOR · APPOINTMENT · BILL · LAB_RESULT
+                </div>
+              </div>
+              <div
+                style="
+                  border-radius: 7px;
+                  padding: clamp(5px, 0.9%, 9px);
+                  border: 1.5px solid #d97706;
+                "
+              >
+                <div
+                  style="
+                    font-size: clamp(8px, 0.9vw, 11px);
+                    font-weight: 700;
+                    color: #d97706;
+                  "
+                >
+                  Insurance
+                </div>
+                <div
+                  style="
+                    font-size: clamp(6px, 0.7vw, 8px);
+                    color: #6b7280;
+                    margin-top: 2px;
+                  "
+                >
+                  INSURANCE_CLAIMS
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SLIDE 5 — STEP 2: MOCKUP PREVIEW ════════════════════ -->
+      <p class="section-label">
+        Slide 5 — Step 2: Agent 2 Generates Visual Mock Dashboard
+      </p>
+      <div class="slide slight">
+        <div class="slight-hdr">
+          <div class="slight-hdr-title">
+            STEP 2 (Agent 2): Visual Mock Dashboard — Review &amp; Approve
+            Before Any Data Is Queried
+          </div>
+        </div>
+        <div class="slight-body">
+          <div class="col-left">
+            <div class="white-card">
+              <div class="wc-hdr">
+                <div class="wc-hdr-title">
+                  PREVIEW: Monthly Banking Transaction Report
+                </div>
+              </div>
+              <div class="wc-body">
+                <div class="kpi-row">
+                  <div class="kpi-box">
+                    <div class="kpi-val">1,284</div>
+                    <div class="kpi-lbl">Total Patients</div>
+                  </div>
+                  <div class="kpi-box">
+                    <div class="kpi-val">$2.4M</div>
+                    <div class="kpi-lbl">Billing Amount</div>
+                  </div>
+                  <div class="kpi-box">
+                    <div class="kpi-val">$890K</div>
+                    <div class="kpi-lbl">Consult Fees</div>
+                  </div>
+                  <div class="kpi-box">
+                    <div class="kpi-val">342</div>
+                    <div class="kpi-lbl">Appointments</div>
+                  </div>
+                </div>
+                <div class="chart-row">
+                  <div class="chart-box">
+                    <div class="chart-title">Appointments by Status</div>
+                    <div class="pie-wrap">
+                      <svg width="50" height="50" viewBox="0 0 36 36">
+                        <circle
+                          cx="18"
+                          cy="18"
+                          r="15.9"
+                          fill="none"
+                          stroke="#1a56a0"
+                          stroke-width="32"
+                          stroke-dasharray="55 45"
+                          stroke-dashoffset="25"
+                        ></circle>
+                        <circle
+                          cx="18"
+                          cy="18"
+                          r="15.9"
+                          fill="none"
+                          stroke="#16a34a"
+                          stroke-width="32"
+                          stroke-dasharray="30 70"
+                          stroke-dashoffset="-30"
+                        ></circle>
+                        <circle
+                          cx="18"
+                          cy="18"
+                          r="15.9"
+                          fill="none"
+                          stroke="#dc2626"
+                          stroke-width="32"
+                          stroke-dasharray="15 85"
+                          stroke-dashoffset="-60"
+                        ></circle>
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="chart-box">
+                    <div class="chart-title">Bills by Payment Status</div>
+                    <div class="bars">
+                      <div class="bar" style="height: 90%"></div>
+                      <div
+                        class="bar"
+                        style="height: 65%; background: #d97706"
+                      ></div>
+                      <div
+                        class="bar"
+                        style="height: 25%; background: #dc2626"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-title">Patient List</div>
+                  <table class="mini-table">
+                    <tr>
+                      <th>Patient</th>
+                      <th>Doctor</th>
+                      <th>Appt Date</th>
+                      <th>Bill Amt</th>
+                      <th>Status</th>
+                    </tr>
+                    <tr>
+                      <td>Alice M.</td>
+                      <td>Dr. Patel</td>
+                      <td>2024-01-15</td>
+                      <td>$1,200</td>
+                      <td style="color: #16a34a">Paid</td>
+                    </tr>
+                    <tr>
+                      <td>Bob K.</td>
+                      <td>Dr. Shah</td>
+                      <td>2024-01-16</td>
+                      <td>$850</td>
+                      <td style="color: #d97706">Pending</td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-right">
+            <div class="review-panel">
+              <div class="review-title">Agent 2 — Mockup Review</div>
+              <div class="review-item">
+                <div class="review-item-label">Layout:</div>
+                <div class="review-item-val">4 KPIs + 2 Charts + Table</div>
+              </div>
+              <div class="review-item">
+                <div class="review-item-label">Charts:</div>
+                <div class="review-item-val">
+                  Pie (Category) + Line (Daily Trend)
+                </div>
+              </div>
+              <div class="review-item">
+                <div class="review-item-label">Table:</div>
+                <div class="review-item-val">Top 10 by amount</div>
+              </div>
+              <div class="review-item">
+                <div class="review-item-label">Data Source:</div>
+                <div class="review-item-val">Banking DB (TRANSACTION)</div>
+              </div>
+              <div class="review-item">
+                <div class="review-item-label">Human-in-loop:</div>
+                <div class="review-item-val">Approve before any SQL runs</div>
+              </div>
+              <div class="btn-approve">✓ APPROVE &amp; GENERATE</div>
+              <div class="btn-modify">Refine Requirements</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SLIDE 6 — STEP 3: SQL GENERATION ════════════════════ -->
+      <p class="section-label">
+        Slide 6 — Step 3: Agent 3 Discovers Data &amp; Generates SQL
+      </p>
+      <div class="slide slight">
+        <div class="slight-hdr">
+          <div class="slight-hdr-title">
+            STEP 3 (Agent 3): Data Discovery &amp; Optimized SQL Generation —
+            Zero Manual Queries
+          </div>
+        </div>
+        <div class="slight-body">
+          <div class="col-left" style="max-width: 36%">
+            <div class="db-panel">
+              <div class="db-title">Live Database — Banking Domain</div>
+              <div class="db-item green">
+                <div class="db-item-name">TRANSACTION</div>
+                <div class="db-item-tables">
+                  transaction_id · customer_id · amount · category · date ·
+                  merchant · payment_method
+                </div>
+              </div>
+              <div class="db-item blue">
+                <div class="db-item-name">CUSTOMER</div>
+                <div class="db-item-tables">
+                  customer_id · name · account_type · branch · city
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-left">
+            <div class="sql-panel">
+              <div class="sql-title">Agent 3 — AI-Generated SQL Queries:</div>
+              <div class="sql-code">
+                <span class="sql-key">-- KPI: Total Transaction Amount</span
+                ><br />
+                <span class="sql-key">SELECT</span>
+                <span class="sql-fn">SUM</span>(amount)
+                <span class="sql-key">AS</span> total_amount
+                <span class="sql-key">FROM</span> TRANSACTION;<br /><br />
+                <span class="sql-key">-- KPI: Avg Transaction Value</span><br />
+                <span class="sql-key">SELECT</span>
+                <span class="sql-fn">AVG</span>(amount)
+                <span class="sql-key">AS</span> avg_value,
+                <span class="sql-fn">COUNT</span>(*)
+                <span class="sql-key">AS</span> txn_count
+                <span class="sql-key">FROM</span> TRANSACTION;<br /><br />
+                <span class="sql-key">-- Chart: Spend by Category</span><br />
+                <span class="sql-key">SELECT</span> category,
+                <span class="sql-fn">SUM</span>(amount)
+                <span class="sql-key">AS</span> total<br />
+                <span class="sql-key">FROM</span> TRANSACTION
+                <span class="sql-key">GROUP BY</span> category;<br /><br />
+                <span class="sql-key">-- Table: Top 10 Transactions</span><br />
+                <span class="sql-key">SELECT</span> c.name, t.merchant,
+                t.category, t.amount, t.payment_method<br />
+                <span class="sql-key">FROM</span> TRANSACTION t<br />
+                <span class="sql-key">JOIN</span> CUSTOMER c
+                <span class="sql-key">ON</span> t.customer_id = c.customer_id<br />
+                <span class="sql-key">ORDER BY</span> t.amount
+                <span class="sql-key">DESC LIMIT</span> 10;
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SLIDE 7 — HOW BOB HELPED ════════════════════ -->
+      <p class="section-label">Slide 7 — IBM Bob: AI Co-Pilot</p>
+      <div class="slide sdark">
+        <div class="top-bar bar-amber"></div>
+        <div class="sdark-body">
+          <div class="slide-label">IBM Bob &amp; IBM Consulting Advantage</div>
+          <div class="slide-heading">
+            How <em class="em-amber">IBM Bob</em> &amp;
+            <em class="em-blue">ICA</em> accelerated development
+          </div>
+          <div class="bob-grid">
+            <div class="bob-card bc-blue">
+              <div class="bob-card-title">ICA Agentic App Studio</div>
+              <div class="bob-card-desc">
+                Enabled us to rapidly build and orchestrate the full multi-agent
+                workflow within a single application — all four agents wired,
+                deployed, and managed in one place.
+              </div>
+              <div class="bob-card-stat">
+                4-agent pipeline deployed in ICA Studio
+              </div>
+            </div>
+            <div class="bob-card bc-amber">
+              <div class="bob-card-title">Agent Prompt Design</div>
+              <div class="bob-card-desc">
+                Bob helped design and refine the structured prompts for each
+                agent — ensuring clear instructions, consistent JSON output
+                formats, and reliable handoffs between agents.
+              </div>
+              <div class="bob-card-stat">
+                All 4 agent prompts co-authored with Bob
+              </div>
+            </div>
+            <div class="bob-card bc-green">
+              <div class="bob-card-title">Application Code Generation</div>
+              <div class="bob-card-desc">
+                Bob generated the Node.js proxy server routes, frontend
+                rendering logic, and SQL execution layer — troubleshooting
+                issues and improving agent communication throughout.
+              </div>
+              <div class="bob-card-stat">Days of integration work → hours</div>
+            </div>
+            <div class="bob-card bc-purple">
+              <div class="bob-card-title">AI Development Assistant</div>
+              <div class="bob-card-desc">
+                Instead of manually implementing every component, we used Bob as
+                an AI development assistant throughout the project — from
+                architecture design to final debugging.
+              </div>
+              <div class="bob-card-stat">
+                Used Bob at every stage of the build
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SLIDE 8 — AGENTS DETAIL ════════════════════ -->
+      <p class="section-label">Slide 8 — Agent Architecture Detail</p>
+      <div class="slide sdark">
+        <div class="top-bar bar-blue"></div>
+        <div class="sdark-body">
+          <div class="slide-label">Solution Detail</div>
+          <div
+            class="slide-heading"
+            style="
+              font-size: clamp(12px, 2vw, 24px);
+              margin-bottom: clamp(7px, 1.4%, 16px);
+            "
+          >
+            Three agents · One plain-English prompt · One live dashboard
+          </div>
+          <div class="agents-body">
+            <div class="agents-left">
+              <div class="agent-card an-1">
+                <div class="agent-num">1</div>
+                <div>
+                  <div class="agent-name">
+                    Report Preview &amp; Approval Agent
+                  </div>
+                  <div class="agent-role">
+                    Takes the user's plain-English request, analyzes it,
+                    generates a structured report blueprint, and presents a
+                    visual mock dashboard. The user can review, request changes,
+                    and approve — all within Agent 1, before any data is
+                    queried.
+                  </div>
+                </div>
+              </div>
+              <div class="down-arrow">↓</div>
+              <div class="agent-card an-2">
+                <div class="agent-num">2</div>
+                <div>
+                  <div class="agent-name">Report Blueprint Generator Agent</div>
+                  <div class="agent-role">
+                    Receives the approved blueprint and generates optimized SQL
+                    queries plus a typed data contract — mapping every visual
+                    element (KPI, chart, table column) to the correct live
+                    database table and column.
+                  </div>
+                </div>
+              </div>
+              <div class="down-arrow">↓</div>
+              <div class="agent-card an-3">
+                <div class="agent-num">3</div>
+                <div>
+                  <div class="agent-name">Live Report Generator Agent</div>
+                  <div class="agent-role">
+                    Executes the SQL queries against the live SQLite database
+                    via the Node.js proxy and renders the final populated
+                    dashboard — KPI cards, bar charts, pie charts, and sortable
+                    data tables — directly in the browser.
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="agents-right">
+              <div class="right-title">Built With</div>
+              <div class="tech-item">
+                <div class="tech-dot" style="background: #3b82f6"></div>
+                IBM Consulting Advantage Studio
+              </div>
+              <div class="tech-item">
+                <div class="tech-dot" style="background: #8b5cf6"></div>
+                ICA Agentic App (A2A Flow)
+              </div>
+              <div class="tech-item">
+                <div class="tech-dot" style="background: #10b981"></div>
+                Node.js Proxy Server
+              </div>
+              <div class="tech-item">
+                <div class="tech-dot" style="background: #f59e0b"></div>
+                SQLite Live Database
+              </div>
+              <div class="tech-item">
+                <div class="tech-dot" style="background: #ec4899"></div>
+                IBM Bob (AI co-pilot)
+              </div>
+              <div style="border-top: 1px solid #1e2f4a; margin: 4px 0"></div>
+              <div class="right-title">Data Domains</div>
+              <div class="tech-item">
+                <div class="tech-dot" style="background: #60a5fa"></div>
+                Banking
+              </div>
+              <div class="tech-item">
+                <div class="tech-dot" style="background: #34d399"></div>
+                Healthcare
+              </div>
+              <div class="tech-item">
+                <div class="tech-dot" style="background: #fbbf24"></div>
+                Insurance
+              </div>
+              <div style="border-top: 1px solid #1e2f4a; margin: 4px 0"></div>
+              <div class="outcome-box">
+                <div class="outcome-label">Outcome</div>
+                <div class="outcome-text">
+                  Natural language in. Live, interactive dashboard out — in
+                  under 30 seconds.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SLIDE 9 — ROI ════════════════════ -->
+      <p class="section-label">Slide 9 — ROI &amp; Business Case</p>
+      <div class="slide slight">
+        <div class="slight-hdr">
+          <div class="slight-hdr-title">
+            ROI &amp; BUSINESS CASE: The Numbers Speak for Themselves
+          </div>
+        </div>
+        <div class="s-roi-body">
+          <div class="roi-kpi-row">
+            <div class="roi-kpi blue">
+              <div class="roi-kpi-val">580%</div>
+              <div class="roi-kpi-lbl">12-Month ROI</div>
+            </div>
+            <div class="roi-kpi green">
+              <div class="roi-kpi-val">87%</div>
+              <div class="roi-kpi-lbl">Time Reduction</div>
+            </div>
+            <div class="roi-kpi amber">
+              <div class="roi-kpi-val">10×</div>
+              <div class="roi-kpi-lbl">Report Capacity</div>
+            </div>
+            <div class="roi-kpi red">
+              <div class="roi-kpi-val">&lt;30s</div>
+              <div class="roi-kpi-lbl">Avg. Report Time</div>
+            </div>
+          </div>
+          <div class="roi-table-title">
+            Annual Cost &amp; Productivity Comparison
+          </div>
+          <table class="roi-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Manual Process (Before)</th>
+                <th>AI Report Builder (After)</th>
+                <th>Savings</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Time per report</td>
+                <td>6 hours</td>
+                <td>&lt; 30 seconds</td>
+                <td class="saving">87% faster</td>
+              </tr>
+              <tr>
+                <td>Reports per month</td>
+                <td>50 reports</td>
+                <td>500+ reports</td>
+                <td class="saving">10× capacity</td>
+              </tr>
+              <tr>
+                <td>Annual labour cost</td>
+                <td>$270,000</td>
+                <td>$33,750</td>
+                <td class="saving">$236,250 saved</td>
+              </tr>
+              <tr>
+                <td>Developer time on reports</td>
+                <td>80% of sprint</td>
+                <td>5% of sprint</td>
+                <td class="saving">75% freed for innovation</td>
+              </tr>
+              <tr>
+                <td>Skill required (end user)</td>
+                <td>SQL + BI tools</td>
+                <td>Plain English only</td>
+                <td class="saving">100% self-service</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SLIDE 10 — BEFORE vs AFTER ════════════════════ -->
+      <p class="section-label">Slide 10 — Before vs After</p>
+      <div class="slide" style="background: #0d1b3e">
+        <div
+          style="
+            text-align: center;
+            padding: clamp(12px, 2.4%, 26px) clamp(20px, 4%, 48px)
+              clamp(4px, 0.8%, 10px);
+          "
+        >
+          <div
+            style="
+              font-size: clamp(14px, 2.5vw, 30px);
+              font-weight: 800;
+              color: #fff;
+              letter-spacing: -0.01em;
+            "
+          >
+            The Transformation:
+            <span style="color: #3b82f6">Before vs After</span>
+          </div>
+          <div
+            style="
+              font-size: clamp(8px, 1.1vw, 13px);
+              color: #f59e0b;
+              margin-top: clamp(3px, 0.6%, 8px);
+              font-style: italic;
+            "
+          >
+            "What if any employee could get a live, accurate dashboard simply by
+            describing what they need?"
+          </div>
+        </div>
+        <div class="ba-body">
+          <div class="ba-col ba-before">
+            <div class="ba-col-title">BEFORE (Current State)</div>
+            <div class="ba-row">
+              <span class="ba-x">✕</span>6+ hours per report
+            </div>
+            <div class="ba-row">
+              <span class="ba-x">✕</span>Requires developer with SQL expertise
+            </div>
+            <div class="ba-row">
+              <span class="ba-x">✕</span>2–5 day turnaround time
+            </div>
+            <div class="ba-row">
+              <span class="ba-x">✕</span>Business users cannot self-serve
+            </div>
+            <div class="ba-row">
+              <span class="ba-x">✕</span>$270,000 annual reporting cost
+            </div>
+            <div class="ba-row">
+              <span class="ba-x">✕</span>Static, stale output (PDF/Excel)
+            </div>
+            <div class="ba-row">
+              <span class="ba-x">✕</span>Inconsistent formatting &amp; frequent
+              errors
+            </div>
+          </div>
+          <div class="ba-arrow">▶▶</div>
+          <div class="ba-col ba-after">
+            <div class="ba-col-title">AFTER (AI Report Builder)</div>
+            <div class="ba-row">
+              <span class="ba-check">✓</span>Under 30 seconds per report (87%
+              faster)
+            </div>
+            <div class="ba-row">
+              <span class="ba-check">✓</span>Plain English — anyone can use it
+            </div>
+            <div class="ba-row">
+              <span class="ba-check">✓</span>Instant, on-demand generation
+            </div>
+            <div class="ba-row">
+              <span class="ba-check">✓</span>Complete self-service for all
+              employees
+            </div>
+            <div class="ba-row">
+              <span class="ba-check">✓</span>$33,750 annual cost — 87% savings
+            </div>
+            <div class="ba-row">
+              <span class="ba-check">✓</span>Live, interactive dashboard with
+              real data
+            </div>
+            <div class="ba-row">
+              <span class="ba-check">✓</span>AI-validated, consistent,
+              error-free output
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SLIDE 11 — ROADMAP ════════════════════ -->
+      <p class="section-label">Slide 11 — Future Roadmap</p>
+      <div class="slide sdark">
+        <div class="top-bar bar-teal"></div>
+        <div class="sdark-body">
+          <div class="slide-label">Future Roadmap</div>
+          <div
+            class="slide-heading"
+            style="
+              font-size: clamp(12px, 2vw, 24px);
+              margin-bottom: clamp(8px, 1.5%, 18px);
+            "
+          >
+            From <em class="em-green">MVP</em> to
+            <em class="em-blue">Enterprise Platform</em>
+          </div>
+          <div class="roadmap-grid">
+            <div class="rm-card rm-now">
+              <div class="rm-phase">Now · MVP</div>
+              <div class="rm-title">Current State</div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                3 ICA agents live on Agentic App Studio
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                3 data domains (Banking, Healthcare, Insurance)
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                KPI cards, bar &amp; pie charts, data tables
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Human-in-loop approval checkpoint
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                A2A protocol via ICA agent registry
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Node.js proxy + SQLite live DB
+              </div>
+            </div>
+            <div class="rm-card rm-next">
+              <div class="rm-phase">Next · 3 Months</div>
+              <div class="rm-title">Enterprise Ready</div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Connect to enterprise DBs (Db2, PostgreSQL, Oracle)
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                PDF &amp; Excel export of generated reports
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Scheduled report delivery via email
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Role-based access control (RBAC)
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Report template library &amp; reuse
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Audit trail for all generated queries
+              </div>
+            </div>
+            <div class="rm-card rm-later">
+              <div class="rm-phase">Future · 6–12 Months</div>
+              <div class="rm-title">Scale &amp; Intelligence</div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Conversational refinement loop (multi-turn)
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                AI anomaly detection &amp; proactive alerts
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Multi-tenant SaaS deployment on IBM Cloud
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Embedded in IBM Consulting client workflows
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Natural language report sharing &amp; collaboration
+              </div>
+              <div class="rm-item">
+                <div class="rm-dot"></div>
+                Predictive analytics layer via watsonx.ai
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SLIDE 12 — CLOSE ════════════════════ -->
+      <p class="section-label">Slide 12 — Closing</p>
+      <div class="slide s1">
+        <div class="s1-bg"></div>
+        <div class="s1-grid"></div>
+        <div class="s1-content">
+          <div class="s1-tag">IBM WatsonX Challenge · 2025</div>
+          <div class="s1-title" style="font-size: clamp(20px, 3.8vw, 46px)">
+            Describe it.<br /><span>Get it in minutes.</span>
+          </div>
+          <div class="s1-sub" style="max-width: 560px; margin: 0 auto">
+            IBM Consulting Advantage Studio for agentic orchestration · IBM Bob
+            as AI development assistant · A live data layer that speaks plain
+            English.
+          </div>
+          <div class="s1-divider"></div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(3, 1fr);
+              gap: clamp(8px, 1.5%, 18px);
+              width: 100%;
+              max-width: 540px;
+              margin-top: 4px;
+            "
+          >
+            <div
+              style="
+                background: rgba(59, 130, 246, 0.12);
+                border: 1px solid rgba(59, 130, 246, 0.3);
+                border-radius: 8px;
+                padding: clamp(7px, 1.2%, 12px);
+                text-align: center;
+              "
+            >
+              <div
+                style="
+                  font-size: clamp(14px, 2.2vw, 26px);
+                  font-weight: 800;
+                  color: #3b82f6;
+                "
+              >
+                &lt;30s
+              </div>
+              <div
+                style="
+                  font-size: clamp(7px, 0.82vw, 10px);
+                  color: #7d96b8;
+                  margin-top: 2px;
+                "
+              >
+                Report Generation
+              </div>
+            </div>
+            <div
+              style="
+                background: rgba(16, 185, 129, 0.12);
+                border: 1px solid rgba(16, 185, 129, 0.3);
+                border-radius: 8px;
+                padding: clamp(7px, 1.2%, 12px);
+                text-align: center;
+              "
+            >
+              <div
+                style="
+                  font-size: clamp(14px, 2.2vw, 26px);
+                  font-weight: 800;
+                  color: #10b981;
+                "
+              >
+                87%
+              </div>
+              <div
+                style="
+                  font-size: clamp(7px, 0.82vw, 10px);
+                  color: #7d96b8;
+                  margin-top: 2px;
+                "
+              >
+                Time Saved
+              </div>
+            </div>
+            <div
+              style="
+                background: rgba(139, 92, 246, 0.12);
+                border: 1px solid rgba(139, 92, 246, 0.3);
+                border-radius: 8px;
+                padding: clamp(7px, 1.2%, 12px);
+                text-align: center;
+              "
+            >
+              <div
+                style="
+                  font-size: clamp(14px, 2.2vw, 26px);
+                  font-weight: 800;
+                  color: #a78bfa;
+                "
+              >
+                3
+              </div>
+              <div
+                style="
+                  font-size: clamp(7px, 0.82vw, 10px);
+                  color: #7d96b8;
+                  margin-top: 2px;
+                "
+              >
+                ICA Agents Live
+              </div>
+            </div>
+          </div>
+          <div class="s1-names" style="margin-top: 4px">
+            <span class="name-pill">Manasa J</span>
+            <span class="name-pill">Venkatesh Tatavarthy</span>
+            <span class="name-pill">Ashok Palbandla</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <footer>Made with IBM Bob</footer>
+  </body>
+</html>

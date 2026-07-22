@@ -1,0 +1,55 @@
+AI Report Builder — Demo Prompts
+===================================
+Based on the actual demo database (Banking, Healthcare, Insurance)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BANKING  (TRANSACTION table)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Prompt 1:
+Show me a spending summary for all customers — include total amount spent,
+number of transactions, and average transaction value as KPIs. Add a pie chart
+breaking down spend by category (Food, Shopping, Medical, Entertainment, Fuel,
+Travel), and a bar chart showing spend by branch. Include a detailed transaction
+table with date, customer name, merchant, category, amount, and payment method.
+
+Prompt 2:
+Give me a customer transaction report showing which customers spent the most.
+Include total spend, total transaction count, and number of distinct categories
+as headline numbers. Show a bar chart of top customers by total amount and a pie
+chart of transactions by payment method (Credit Card, Debit Card, UPI, Net
+Banking). List all transactions with merchant, amount, account type, and status.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+INSURANCE  (INSURANCE_CLAIMS table)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Prompt 1:
+Show me an insurance claims overview — total claim amount, number of claims,
+and average claim value as key metrics. Add a pie chart showing the split of
+claims by policy type (Health, Vehicle, Life, Home, Travel) and a bar chart
+showing claims by approval status (Approved, Pending, Rejected). Include a
+full claims list with customer name, policy type, claim date, amount, and status.
+
+Prompt 2:
+Give me a claims performance report that highlights total approved amount, total
+pending amount, and total rejected amount as separate KPIs. Show a bar chart of
+claim amounts by customer and a pie chart of claims distribution by policy type.
+Include a detailed table of all claims sorted by claim amount.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HEALTHCARE  (PATIENT, APPOINTMENT, BILL, LAB_RESULT, DOCTOR tables)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Prompt 1:
+Show me a hospital operations summary — total number of patients, total billing
+amount, and total consultation fees as KPIs. Add a pie chart showing appointments
+by status (Completed, Scheduled, Cancelled) and a bar chart of bill amounts by
+payment status (Paid, Pending, Cancelled). Include a patient list with name, age,
+city, doctor seen, appointment date, bill amount, and payment method.
+
+Prompt 2:
+

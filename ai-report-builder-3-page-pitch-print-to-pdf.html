@@ -1,0 +1,611 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AI Report Builder — Pitch Deck</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:13px}
+  body{
+    font-family:-apple-system,"Segoe UI",system-ui,sans-serif;
+    background:#fff;
+    color:#1f2328;
+    line-height:1.55;
+  }
+
+  /* ── page geometry ── */
+  .page{
+    width:210mm;
+    min-height:297mm;
+    padding:14mm 16mm 12mm;
+    page-break-after:always;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    overflow:hidden;
+    border-bottom:1px dashed #e5e7eb; /* visible in browser only */
+  }
+  .page:last-child{page-break-after:auto;border-bottom:none}
+
+  @media print{
+    body{margin:0}
+    .page{
+      width:100%;
+      min-height:100vh;
+      border-bottom:none;
+      padding:10mm 14mm 8mm;
+    }
+  }
+
+  /* ── shared typography ── */
+  h1{font-size:24px;font-weight:800;letter-spacing:-.02em;color:#0f172a;line-height:1.2}
+  h2{font-size:15px;font-weight:700;color:#0f172a;margin-bottom:6px}
+  h3{font-size:12px;font-weight:700;color:#3b5bdb;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+  p{font-size:12.5px;color:#374151;margin-bottom:6px}
+  strong{font-weight:700;color:#0f172a}
+
+  /* ── page header strip ── */
+  .page-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding-bottom:10px;
+    border-bottom:2px solid #1d4ed8;
+    margin-bottom:16px;
+  }
+  .brand{font-size:11px;font-weight:700;color:#1d4ed8;letter-spacing:.06em;text-transform:uppercase}
+  .pg-num{font-size:11px;color:#94a3b8;font-weight:600}
+
+  /* ── hero section (page 1) ── */
+  .hero{
+    background:#0f172a;
+    border-radius:10px;
+    padding:22px 26px 18px;
+    margin-bottom:18px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-accent{
+    position:absolute;
+    top:-40px;right:-60px;
+    width:260px;height:260px;
+    border-radius:50%;
+    background:rgba(59,130,246,.12);
+  }
+  .hero-accent2{
+    position:absolute;
+    bottom:-50px;right:60px;
+    width:180px;height:180px;
+    border-radius:50%;
+    background:rgba(139,92,246,.10);
+  }
+  .hero h1{color:#fff;font-size:26px;position:relative;z-index:1}
+  .hero .tagline{font-size:13px;color:#94a3b8;margin-top:6px;position:relative;z-index:1}
+  .pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1}
+  .pill{font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.03em}
+  .pill-blue{background:rgba(59,130,246,.25);color:#93c5fd}
+  .pill-purple{background:rgba(139,92,246,.25);color:#c4b5fd}
+  .pill-green{background:rgba(16,185,129,.25);color:#6ee7b7}
+
+  /* ── problem grid ── */
+  .prob-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .prob-card{
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    padding:10px 12px;
+    background:#fafafa;
+  }
+  .prob-card .icon{font-size:20px;margin-bottom:5px}
+  .prob-card h4{font-size:12px;font-weight:700;color:#dc2626;margin-bottom:3px}
+  .prob-card p{font-size:11.5px;color:#4b5563;margin:0}
+
+  /* ── stat row ── */
+  .stat-row{
+    display:flex;gap:10px;
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    border-radius:8px;
+    padding:10px 14px;
+    margin-bottom:14px;
+    align-items:center;
+  }
+  .stat{text-align:center;flex:1}
+  .stat .n{font-size:22px;font-weight:800;color:#1d4ed8}
+  .stat .l{font-size:10.5px;color:#4b5563;margin-top:1px}
+  .stat-div{width:1px;background:#bfdbfe;align-self:stretch}
+
+  /* ── section card ── */
+  .card{
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    padding:11px 14px;
+    margin-bottom:10px;
+    background:#fff;
+  }
+  .card-accent{border-left:3px solid #1d4ed8}
+  .card-green{border-left:3px solid #059669}
+  .card-purple{border-left:3px solid #7c3aed}
+  .card-orange{border-left:3px solid #d97706}
+
+  /* ── flow diagram ── */
+  .flow{
+    display:flex;
+    align-items:stretch;
+    gap:0;
+    margin:12px 0 14px;
+    border-radius:8px;
+    overflow:hidden;
+    border:1px solid #e5e7eb;
+  }
+  .flow-step{
+    flex:1;
+    padding:10px 10px 9px;
+    text-align:center;
+    background:#f8fafc;
+    border-right:1px solid #e5e7eb;
+    position:relative;
+  }
+  .flow-step:last-child{border-right:none}
+  .flow-step .fn{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+  .flow-step .ft{font-size:11.5px;font-weight:700;color:#0f172a;margin-bottom:2px}
+  .flow-step .fd{font-size:10.5px;color:#4b5563;line-height:1.4}
+  .flow-step .fb{
+    display:inline-block;
+    font-size:9.5px;font-weight:700;
+    padding:2px 7px;border-radius:10px;
+    margin-top:5px;
+  }
+  .step1{background:#eff6ff}.step1 .fn{color:#1d4ed8}.step1 .fb{background:#dbeafe;color:#1d4ed8}
+  .step2{background:#f5f3ff}.step2 .fn{color:#7c3aed}.step2 .fb{background:#ede9fe;color:#7c3aed}
+  .step3{background:#ecfdf5}.step3 .fn{color:#059669}.step3 .fb{background:#d1fae5;color:#059669}
+
+  /* ── arrow between steps ── */
+  .arr{
+    display:flex;align-items:center;justify-content:center;
+    width:22px;
+    background:#fff;
+    border-top:1px solid #e5e7eb;
+    border-bottom:1px solid #e5e7eb;
+    flex-shrink:0;
+  }
+  .arr svg{width:14px;height:14px}
+
+  /* ── two-col layout ── */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+  /* ── roadmap ── */
+  .rm-row{display:flex;gap:0;margin-bottom:10px}
+  .rm-phase{
+    flex:1;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    padding:9px 11px;
+    background:#fff;
+    margin-right:8px;
+  }
+  .rm-phase:last-child{margin-right:0}
+  .rm-label{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+  .rm-phase ul{padding-left:14px}
+  .rm-phase ul li{font-size:11px;color:#374151;margin-bottom:2px}
+  .ph1 .rm-label{color:#1d4ed8}
+  .ph2 .rm-label{color:#7c3aed}
+  .ph3 .rm-label{color:#059669}
+  .ph1{border-top:3px solid #1d4ed8}
+  .ph2{border-top:3px solid #7c3aed}
+  .ph3{border-top:3px solid #059669}
+
+  /* ── impact table ── */
+  table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px}
+  th{background:#0f172a;color:#fff;padding:6px 10px;text-align:left;font-weight:600;font-size:11px}
+  td{padding:6px 10px;border-bottom:1px solid #e5e7eb;color:#374151;vertical-align:top}
+  tr:nth-child(even) td{background:#f8fafc}
+  .green{color:#059669;font-weight:700}
+  .blue{color:#1d4ed8;font-weight:700}
+
+  /* ── quote block ── */
+  .quote{
+    background:#f0fdf4;
+    border-left:3px solid #059669;
+    border-radius:0 8px 8px 0;
+    padding:10px 14px;
+    font-size:12px;
+    color:#065f46;
+    font-style:italic;
+    margin-bottom:10px;
+  }
+
+  /* ── footer ── */
+  .pg-footer{
+    margin-top:auto;
+    padding-top:10px;
+    border-top:1px solid #e5e7eb;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:10px;
+    color:#94a3b8;
+  }
+  .footer-brand{font-weight:700;color:#1d4ed8}
+
+  /* ── made with bob ── */
+  .made-with-bob{
+    text-align:center;
+    font-size:11px;
+    color:#94a3b8;
+    padding-top:8px;
+    border-top:1px solid #e5e7eb;
+    margin-top:auto;
+  }
+</style>
+</head>
+<body>
+
+
+<div class="page">
+  <div class="page-header">
+    <span class="brand">IBM WatsonX Challenge 2025</span>
+    <span class="pg-num">Page 1 of 3</span>
+  </div>
+
+  
+  <div class="hero">
+    <div class="hero-accent"></div>
+    <div class="hero-accent2"></div>
+    <h1>AI Report Builder</h1>
+    <p class="tagline">A three-agent pipeline that converts a plain-English request into a live data dashboard — in minutes, not days.</p>
+    <div class="pill-row">
+      <span class="pill pill-blue">IBM Consulting Advantage (ICA)</span>
+      <span class="pill pill-purple">IBM Bob (AI-Assisted Dev)</span>
+      <span class="pill pill-green">A2A Multi-Agent Protocol</span>
+    </div>
+  </div>
+
+  
+  <h3>The Problem</h3>
+  <div class="prob-grid">
+    <div class="prob-card">
+      <div class="icon">📋</div>
+      <h4>Manual, Multi-Team Process</h4>
+      <p>Business analysts, developers, data engineers and BI teams must collaborate serially — any change restarts the cycle.</p>
+    </div>
+    <div class="prob-card">
+      <div class="icon">⏱</div>
+      <h4>Days or Weeks to Deliver</h4>
+      <p>A single new report averages <strong>2–5 days</strong> end-to-end due to handoffs, rework and sign-off cycles.</p>
+    </div>
+    <div class="prob-card">
+      <div class="icon">🔄</div>
+      <h4>High Rework Rate</h4>
+      <p>Stakeholder requirements are often misinterpreted at handoffs, causing multiple costly revision loops.</p>
+    </div>
+    <div class="prob-card">
+      <div class="icon">🔒</div>
+      <h4>Siloed Expertise Required</h4>
+      <p>SQL authoring, schema knowledge, and BI tooling are bottlenecked on a small number of specialists.</p>
+    </div>
+  </div>
+
+  
+  <div class="stat-row">
+    <div class="stat">
+      <div class="n">2–5</div>
+      <div class="l">Days per report<br />(today)</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="n">4+</div>
+      <div class="l">Teams involved<br />per request</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="n">&lt;5</div>
+      <div class="l">Minutes with<br />AI Report Builder</div>
+    </div>
+    <div class="stat-div"></div>
+    <div class="stat">
+      <div class="n">~95%</div>
+      <div class="l">Reduction in<br />manual effort</div>
+    </div>
+  </div>
+
+  
+  <h3>The Solution — Three Specialised ICA Agents</h3>
+  <div class="flow">
+    <div class="flow-step step1">
+      <div class="fn">Agent 1</div>
+      <div class="ft">Preview &amp; Approval</div>
+      <div class="fd">Generates a visual mock blueprint — layout, KPIs, chart types — for human review</div>
+      <span class="fb">Human-in-the-Loop</span>
+    </div>
+    <div class="arr">
+      <svg fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 7h8M7.5 4l3.5 3-3.5 3" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </div>
+    <div class="flow-step step2">
+      <div class="fn">Agent 2</div>
+      <div class="ft">Blueprint Generator</div>
+      <div class="fd">Converts approved blueprint into SQL queries and a formal data contract</div>
+      <span class="fb">SQL + Schema Aware</span>
+    </div>
+    <div class="arr">
+      <svg fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 7h8M7.5 4l3.5 3-3.5 3" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </div>
+    <div class="flow-step step3">
+      <div class="fn">Agent 3</div>
+      <div class="ft">Live Report Generator</div>
+      <div class="fd">Executes queries against the live SQLite database and renders the final dashboard</div>
+      <span class="fb">Live Data</span>
+    </div>
+  </div>
+
+  <div class="pg-footer">
+    <span class="footer-brand">AI Report Builder</span>
+    <span>IBM WatsonX Challenge 2025  ·  Confidential</span>
+  </div>
+</div>
+
+
+
+<div class="page">
+  <div class="page-header">
+    <span class="brand">How Bob &amp; ICA Were Used</span>
+    <span class="pg-num">Page 2 of 3</span>
+  </div>
+
+  
+  <h3>IBM Bob — AI-Assisted Development</h3>
+  <div class="two-col" style="margin-bottom:12px">
+    <div class="card card-orange">
+      <h2>Bob Accelerated Build</h2>
+      <p style="font-size:11.5px">Bob was used throughout the development lifecycle to author, refactor and validate code across all layers of the solution:</p>
+      <ul style="padding-left:16px;margin-top:6px">
+        <li style="font-size:11.5px;margin-bottom:3px;color:#374151">Scaffolded <strong>Node.js proxy server</strong> (<code style="font-size:10.5px;background:#f1f5f9;padding:1px 4px;border-radius:3px">server.js</code>) routing to all three ICA agents via A2A</li>
+        <li style="font-size:11.5px;margin-bottom:3px;color:#374151">Generated <strong>SQLite setup scripts</strong> seeding Finance, Healthcare &amp; Insurance mock data</li>
+        <li style="font-size:11.5px;margin-bottom:3px;color:#374151">Built the <strong>single-page front-end</strong> (<code style="font-size:10.5px;background:#f1f5f9;padding:1px 4px;border-radius:3px">index.html</code>) with real-time agent status and chart rendering</li>
+        <li style="font-size:11.5px;margin-bottom:3px;color:#374151">Managed <strong>credential sanitisation</strong> — replacing live IDs with safe placeholders for source control</li>
+        <li style="font-size:11.5px;color:#374151">Produced this <strong>pitch deck, video script</strong> and all submission artefacts</li>
+      </ul>
+    </div>
+    <div class="card card-accent">
+      <h2>ICA — Agent Orchestration</h2>
+      <p style="font-size:11.5px">IBM Consulting Advantage App Studio hosted all three specialised agents, connected via the A2A protocol:</p>
+      <ul style="padding-left:16px;margin-top:6px">
+        <li style="font-size:11.5px;margin-bottom:3px;color:#374151"><strong>Agent 1</strong> — instructed to generate a structured JSON mock blueprint from a free-text prompt</li>
+        <li style="font-size:11.5px;margin-bottom:3px;color:#374151"><strong>Agent 2</strong> — instructed to produce validated SQL + a typed data contract matching the live DB schema</li>
+        <li style="font-size:11.5px;margin-bottom:3px;color:#374151"><strong>Agent 3</strong> — instructed to execute SQL, interpret result sets, and render a populated HTML report card</li>
+        <li style="font-size:11.5px;color:#374151">All agents called via <strong>JSON-RPC 2.0 / A2A</strong> with Bearer token auth through the Node.js proxy</li>
+      </ul>
+    </div>
+  </div>
+
+  
+  <h3>Technical Architecture</h3>
+  <div class="card" style="padding:12px 14px;margin-bottom:12px">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">
+      
+      <rect x="4" y="50" width="90" height="60" rx="7" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"></rect>
+      <text x="49" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">USER</text>
+      <text x="49" y="89" text-anchor="middle" font-size="9" fill="#4b5563">Plain-English</text>
+      <text x="49" y="101" text-anchor="middle" font-size="9" fill="#4b5563">Report Request</text>
+
+      
+      <line x1="94" y1="80" x2="126" y2="80" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"></line>
+
+      
+      <rect x="126" y="46" width="100" height="68" rx="7" fill="#fafafa" stroke="#e5e7eb" stroke-width="1.5"></rect>
+      <text x="176" y="68" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">BROWSER (SPA)</text>
+      <text x="176" y="82" text-anchor="middle" font-size="9" fill="#4b5563">index.html</text>
+      <text x="176" y="95" text-anchor="middle" font-size="9" fill="#4b5563">Preview → Approve</text>
+      <text x="176" y="108" text-anchor="middle" font-size="9" fill="#4b5563">→ Live Report</text>
+
+      
+      <line x1="226" y1="80" x2="258" y2="80" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"></line>
+
+      
+      <rect x="258" y="46" width="110" height="68" rx="7" fill="#fafafa" stroke="#e5e7eb" stroke-width="1.5"></rect>
+      <text x="313" y="68" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">NODE.JS PROXY</text>
+      <text x="313" y="82" text-anchor="middle" font-size="9" fill="#4b5563">server.js</text>
+      <text x="313" y="95" text-anchor="middle" font-size="9" fill="#4b5563">/api/agent[1-3]</text>
+      <text x="313" y="108" text-anchor="middle" font-size="9" fill="#4b5563">/api/db/query</text>
+
+      
+      <line x1="313" y1="114" x2="313" y2="138" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"></line>
+      <rect x="258" y="138" width="110" height="20" rx="5" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.2"></rect>
+      <text x="313" y="152" text-anchor="middle" font-size="9" font-weight="700" fill="#065f46">SQLite DB (3 domains)</text>
+
+      
+      <line x1="368" y1="80" x2="400" y2="80" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"></line>
+
+      
+      <rect x="400" y="10" width="274" height="140" rx="8" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"></rect>
+      <text x="537" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#7c3aed">IBM CONSULTING ADVANTAGE (ICA)</text>
+      <text x="537" y="40" text-anchor="middle" font-size="8.5" fill="#6d28d9">A2A / JSON-RPC 2.0</text>
+
+      
+      <rect x="410" y="48" width="74" height="52" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2"></rect>
+      <text x="447" y="64" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">AGENT 1</text>
+      <text x="447" y="76" text-anchor="middle" font-size="8" fill="#4b5563">Preview &amp;</text>
+      <text x="447" y="87" text-anchor="middle" font-size="8" fill="#4b5563">Approval</text>
+      <text x="447" y="98" text-anchor="middle" font-size="7.5" fill="#1d4ed8">Mock Blueprint</text>
+
+      
+      <rect x="500" y="48" width="74" height="52" rx="6" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1.2"></rect>
+      <text x="537" y="64" text-anchor="middle" font-size="9" font-weight="700" fill="#7c3aed">AGENT 2</text>
+      <text x="537" y="76" text-anchor="middle" font-size="8" fill="#4b5563">Blueprint</text>
+      <text x="537" y="87" text-anchor="middle" font-size="8" fill="#4b5563">Generator</text>
+      <text x="537" y="98" text-anchor="middle" font-size="7.5" fill="#7c3aed">SQL + Contract</text>
+
+      
+      <rect x="590" y="48" width="74" height="52" rx="6" fill="#ecfdf5" stroke="#bbf7d0" stroke-width="1.2"></rect>
+      <text x="627" y="64" text-anchor="middle" font-size="9" font-weight="700" fill="#059669">AGENT 3</text>
+      <text x="627" y="76" text-anchor="middle" font-size="8" fill="#4b5563">Live Report</text>
+      <text x="627" y="87" text-anchor="middle" font-size="8" fill="#4b5563">Generator</text>
+      <text x="627" y="98" text-anchor="middle" font-size="7.5" fill="#059669">Execute + Render</text>
+
+      
+      <rect x="410" y="115" width="254" height="24" rx="5" fill="#fef3c7" stroke="#fde68a" stroke-width="1"></rect>
+      <text x="537" y="131" text-anchor="middle" font-size="9" font-weight="700" fill="#92400e">Built &amp; scaffolded with IBM Bob (AI-Assisted Development)</text>
+
+      
+      <defs>
+        <marker id="arr">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#94a3b8"></path>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  
+  <h3>Demonstration Flow</h3>
+  <div class="three-col">
+    <div class="card card-accent" style="margin-bottom:0">
+      <h2 style="font-size:12px">Step 1 — User Prompt</h2>
+      <p style="font-size:11px;margin:0">User types: <em style="color:#1d4ed8;font-style:normal">"Show me monthly revenue by customer segment for Q1."</em> Agent 1 returns a structured mock layout with chart types and KPI tiles.</p>
+    </div>
+    <div class="card card-purple" style="margin-bottom:0">
+      <h2 style="font-size:12px">Step 2 — Approve &amp; Generate</h2>
+      <p style="font-size:11px;margin:0">User reviews the blueprint, clicks <strong>Approve</strong>. Agent 2 generates the SQL queries and data contract targeting the live schema automatically.</p>
+    </div>
+    <div class="card card-green" style="margin-bottom:0">
+      <h2 style="font-size:12px">Step 3 — Live Dashboard</h2>
+      <p style="font-size:11px;margin:0">Agent 3 executes the SQL against the SQLite database (Finance / Healthcare / Insurance) and renders the populated, interactive report card.</p>
+    </div>
+  </div>
+
+  <div class="pg-footer">
+    <span class="footer-brand">AI Report Builder</span>
+    <span>IBM WatsonX Challenge 2025  ·  Confidential</span>
+  </div>
+</div>
+
+
+
+<div class="page">
+  <div class="page-header">
+    <span class="brand">Productivity Impact &amp; Roadmap</span>
+    <span class="pg-num">Page 3 of 3</span>
+  </div>
+
+  
+  <h3>Productivity Impact</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Metric</th>
+        <th>Before (Manual)</th>
+        <th>After (AI Report Builder)</th>
+        <th>Improvement</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Time to first report</strong></td>
+        <td>2–5 days</td>
+        <td class="green">&lt; 5 minutes</td>
+        <td class="blue">~99% faster</td>
+      </tr>
+      <tr>
+        <td><strong>Teams required</strong></td>
+        <td>4+ (BA, Dev, DE, BI)</td>
+        <td class="green">1 (any business user)</td>
+        <td class="blue">Self-service</td>
+      </tr>
+      <tr>
+        <td><strong>SQL expertise needed</strong></td>
+        <td>Mandatory</td>
+        <td class="green">None — AI-generated</td>
+        <td class="blue">Zero barrier</td>
+      </tr>
+      <tr>
+        <td><strong>Revision cycles</strong></td>
+        <td>3–5 rounds avg</td>
+        <td class="green">1 approval click</td>
+        <td class="blue">Human-in-the-loop</td>
+      </tr>
+      <tr>
+        <td><strong>Report variants / day</strong></td>
+        <td>1–2</td>
+        <td class="green">Unlimited (on-demand)</td>
+        <td class="blue">Unbounded scale</td>
+      </tr>
+      <tr>
+        <td><strong>Developer hours (build)</strong></td>
+        <td>N/A — manual code</td>
+        <td class="green">~60% reduced via Bob</td>
+        <td class="blue">Bob accelerated dev</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="quote">
+    "What previously required a multi-day, multi-team sprint can now be delivered in a single conversation — with a human approval gate to ensure quality and accuracy."
+  </div>
+
+  
+  <h3>Future Roadmap</h3>
+  <div class="rm-row">
+    <div class="rm-phase ph1">
+      <div class="rm-label">Phase 1 — Now (MVP)</div>
+      <ul>
+        <li>3-agent ICA pipeline live</li>
+        <li>SQLite: Finance, Healthcare, Insurance domains</li>
+        <li>Human-in-the-loop blueprint approval</li>
+        <li>Node.js proxy + single-page app</li>
+      </ul>
+    </div>
+    <div class="rm-phase ph2">
+      <div class="rm-label">Phase 2 — Near-Term</div>
+      <ul>
+        <li>Connect to enterprise databases (Db2, PostgreSQL)</li>
+        <li>Multi-turn iterative refinement conversations</li>
+        <li>Export to PDF / PowerPoint / Excel</li>
+        <li>Role-based access &amp; audit trail</li>
+      </ul>
+    </div>
+    <div class="rm-phase ph3">
+      <div class="rm-label">Phase 3 — Future Vision</div>
+      <ul>
+        <li>Proactive scheduled report generation</li>
+        <li>Anomaly detection &amp; alert agents</li>
+        <li>Natural-language data Q&amp;A (ad-hoc)</li>
+        <li>Integration with IBM Cognos &amp; Planning Analytics</li>
+      </ul>
+    </div>
+  </div>
+
+  
+  <div class="card" style="background:#0f172a;border:none;padding:14px 18px;margin-bottom:0">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <h2 style="color:#fff;font-size:14px;margin-bottom:4px">AI Report Builder — Key Takeaways</h2>
+        <p style="color:#94a3b8;font-size:11.5px;margin:0">
+          ✦  Built entirely on <strong style="color:#93c5fd">IBM Consulting Advantage</strong> + <strong style="color:#c4b5fd">IBM Bob</strong><br />
+          ✦  Three specialised agents connected via the <strong style="color:#6ee7b7">A2A protocol</strong><br />
+          ✦  Reduces report delivery from <strong style="color:#fca5a5">days → minutes</strong> with a human approval gate<br />
+          ✦  Extensible to any enterprise database domain or report type
+        </p>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:22px;font-weight:800;color:#3b82f6">99%</div>
+        <div style="font-size:10px;color:#64748b">Time Saved</div>
+        <div style="font-size:22px;font-weight:800;color:#a78bfa;margin-top:4px">3</div>
+        <div style="font-size:10px;color:#64748b">AI Agents</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pg-footer" style="margin-top:10px">
+    <span class="footer-brand">AI Report Builder</span>
+    <span>IBM WatsonX Challenge 2025  ·  Confidential</span>
+  </div>
+
+  <div class="made-with-bob" style="margin-top:8px">Made with IBM Bob</div>
+</div>
+
+</body>
+</html>

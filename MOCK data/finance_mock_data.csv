@@ -1,0 +1,21 @@
+TransactionID,CustomerID,CustomerName,Date,Category,Amount,PaymentMethod
+T1001,C001,John Smith,2026-01-02,Food,54.2,Credit Card
+T1002,C002,Emily Davis,2026-01-03,Fuel,82.5,UPI
+T1003,C003,David Lee,2026-01-04,Shopping,250,Debit Card
+T1004,C004,Sarah Brown,2026-01-05,Medical,120,Credit Card
+T1005,C005,Michael Scott,2026-01-06,Travel,520,Net Banking
+T1006,C006,Sophia Wilson,2026-01-07,Food,63.5,UPI
+T1007,C007,James Hall,2026-01-08,Entertainment,145,Credit Card
+T1008,C008,Olivia King,2026-01-09,Fuel,95,Debit Card
+T1009,C009,Daniel Clark,2026-01-10,Shopping,410,UPI
+T1010,C010,Emma Young,2026-01-11,Travel,900,Credit Card
+T1011,C001,John Smith,2026-02-02,Food,72,UPI
+T1012,C002,Emily Davis,2026-02-03,Medical,310,Credit Card
+T1013,C003,David Lee,2026-02-05,Travel,660,Net Banking
+T1014,C004,Sarah Brown,2026-02-06,Food,48,UPI
+T1015,C005,Michael Scott,2026-02-08,Shopping,215,Debit Card
+T1016,C006,Sophia Wilson,2026-02-09,Fuel,88,UPI
+T1017,C007,James Hall,2026-02-10,Entertainment,199,Credit Card
+T1018,C008,Olivia King,2026-02-11,Medical,140,Debit Card
+T1019,C009,Daniel Clark,2026-02-12,Food,58,UPI
+T1020,C010,Emma Young,2026-02-13,Travel,780,Credit Card

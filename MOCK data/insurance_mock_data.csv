@@ -1,0 +1,21 @@
+ClaimID,PolicyID,CustomerName,PolicyType,ClaimDate,ClaimAmount,Status
+CL001,P1001,John Smith,Health,2026-01-02,3500,Approved
+CL002,P1002,Emily Davis,Vehicle,2026-01-04,12000,Pending
+CL003,P1003,David Lee,Life,2026-01-06,8000,Rejected
+CL004,P1004,Sarah Brown,Home,2026-01-07,6500,Approved
+CL005,P1005,Michael Scott,Health,2026-01-09,4200,Approved
+CL006,P1006,Sophia Wilson,Travel,2026-01-11,900,Pending
+CL007,P1007,James Hall,Vehicle,2026-01-13,22000,Approved
+CL008,P1008,Olivia King,Health,2026-01-15,5100,Approved
+CL009,P1009,Daniel Clark,Life,2026-01-18,15000,Rejected
+CL010,P1010,Emma Young,Home,2026-01-20,3000,Pending
+CL011,P1011,Chris Adams,Health,2026-02-01,2500,Approved
+CL012,P1012,Grace Lee,Vehicle,2026-02-03,9800,Approved
+CL013,P1013,Henry Ford,Life,2026-02-05,17500,Pending
+CL014,P1014,Anna White,Travel,2026-02-07,1200,Approved
+CL015,P1015,Peter Cook,Health,2026-02-09,4400,Rejected
+CL016,P1016,Lisa Green,Vehicle,2026-02-11,8700,Approved
+CL017,P1017,Kevin Ross,Home,2026-02-12,5600,Pending
+CL018,P1018,Nancy Hill,Life,2026-02-13,13400,Approved
+CL019,P1019,Tom Reed,Health,2026-02-14,3900,Approved
+CL020,P1020,Julia Stone,Travel,2026-02-15,1800,Pending

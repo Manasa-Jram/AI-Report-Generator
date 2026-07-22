@@ -1,0 +1,21 @@
+VisitID,PatientID,PatientName,Age,Department,Doctor,VisitDate,BillAmount
+V001,PT001,Alice,45,Endocrinology,Dr James,2026-01-02,250
+V002,PT002,Robert,52,Cardiology,Dr Susan,2026-01-03,520
+V003,PT003,Chris,29,Pulmonology,Dr John,2026-01-04,180
+V004,PT004,Emma,61,Cardiology,Dr Susan,2026-01-05,760
+V005,PT005,Noah,33,Orthopedics,Dr Patel,2026-01-06,450
+V006,PT006,Sophia,26,Dermatology,Dr Roy,2026-01-07,210
+V007,PT007,Liam,48,Neurology,Dr Khan,2026-01-08,980
+V008,PT008,Mia,38,ENT,Dr Rao,2026-01-09,160
+V009,PT009,Ethan,56,Cardiology,Dr Susan,2026-01-10,610
+V010,PT010,Ava,41,Gynecology,Dr Meera,2026-01-11,390
+V011,PT011,Lucas,36,Orthopedics,Dr Patel,2026-02-01,510
+V012,PT012,Ella,24,Dermatology,Dr Roy,2026-02-02,180
+V013,PT013,Mason,67,Neurology,Dr Khan,2026-02-03,1200
+V014,PT014,Harper,30,ENT,Dr Rao,2026-02-04,170
+V015,PT015,Logan,44,Endocrinology,Dr James,2026-02-05,280
+V016,PT016,Zoe,50,Cardiology,Dr Susan,2026-02-06,690
+V017,PT017,Leo,40,Pulmonology,Dr John,2026-02-07,340
+V018,PT018,Aria,32,Orthopedics,Dr Patel,2026-02-08,460
+V019,PT019,Jack,58,Neurology,Dr Khan,2026-02-09,1120
+V020,PT020,Chloe,27,Dermatology,Dr Roy,2026-02-10,220

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Report Builder — Technical Documentation</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#ffffff;--surface:#f7f8fa;--surface2:#eef0f3;
+    --border:#e5e7eb;--text:#1f2328;--muted:#57606a;
+    --accent:#3b82d4;--green:#1a7f4b;--green-bg:#f0faf4;
+    --purple:#7c5cd8;--amber:#b45309;--amber-bg:#fffbeb;
+    --red:#c0392b;--tag-bg:#eef2ff;--tag-color:#3b5bdb;
+  }
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.7;color:var(--text);background:var(--bg);padding:0 0 40px;}
+  .topbar{background:#1f2328;color:#e6edf3;padding:14px 32px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #30363d;}
+  .topbar-logo{font-size:13px;font-weight:700;letter-spacing:.04em;color:#e6edf3;}
+  .topbar-sep{width:1px;height:20px;background:#444c56;}
+  .topbar-title{font-size:13px;color:#8b949e;}
+  .topbar-badge{margin-left:auto;background:#238636;color:#fff;font-size:11px;font-weight:600;padding:2px 10px;border-radius:20px;letter-spacing:.03em;}
+  .wrap{max-width:860px;margin:0 auto;padding:36px 24px;}
+  .hero{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:28px 32px;margin-bottom:32px;}
+  .hero-title{font-size:22px;font-weight:800;color:var(--text);margin-bottom:6px;}
+  .hero-sub{font-size:13px;color:var(--muted);max-width:660px;line-height:1.65;}
+  .hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+  .tag{display:inline-block;background:var(--tag-bg);color:var(--tag-color);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid #c5d0f5;}
+  .tag.green{background:var(--green-bg);color:var(--green);border-color:#b7dfcc;}
+  .tag.amber{background:var(--amber-bg);color:var(--amber);border-color:#f5d87a;}
+  .tag.purple{background:#f5f3ff;color:var(--purple);border-color:#ddd6fe;}
+  h2{font-size:16px;font-weight:700;color:var(--text);margin:32px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:8px;}
+  h2 .ico{font-size:16px;}
+  h3{font-size:14px;font-weight:700;color:var(--text);margin:20px 0 8px;}
+  p{font-size:13px;color:var(--muted);margin-bottom:12px;}
+  /* pipeline */
+  .pipeline{display:flex;align-items:flex-start;gap:0;margin:8px 0 20px;flex-wrap:wrap;}
+  .pipe-step{flex:1;min-width:160px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;position:relative;}
+  .pipe-step+.pipe-step{margin-left:20px;}
+  .pipe-step+.pipe-step::before{content:"→";position:absolute;left:-18px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;font-weight:700;}
+  .pipe-step-num{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:4px;}
+  .pipe-step-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;}
+  .pipe-step-sub{font-size:11px;color:var(--muted);line-height:1.5;}
+  .pipe-step.green .pipe-step-num{color:var(--green);}
+  .pipe-step.purple .pipe-step-num{color:var(--purple);}
+  .pipe-step.amber .pipe-step-num{color:var(--amber);}
+  /* flow */
+  .flow{display:flex;flex-direction:column;gap:0;margin:10px 0 20px;}
+  .flow-row{display:flex;align-items:stretch;gap:0;}
+  .flow-box{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:10px 16px;font-size:12px;line-height:1.5;}
+  .flow-box strong{display:block;font-size:12px;color:var(--text);margin-bottom:2px;}
+  .flow-box span{color:var(--muted);}
+  .flow-box.blue{background:#eff6ff;border-color:#bfdbfe;}
+  .flow-box.green{background:var(--green-bg);border-color:#b7dfcc;}
+  .flow-box.purple{background:#f5f3ff;border-color:#ddd6fe;}
+  .flow-box.amber{background:var(--amber-bg);border-color:#fed7aa;}
+  .flow-box.teal{background:#f0fdfa;border-color:#99f6e4;}
+  .flow-arrow{text-align:center;padding:3px 0;color:var(--muted);font-size:13px;font-weight:700;}
+  .flow-cols{display:flex;gap:10px;}
+  .flow-cols .flow-box{flex:1;}
+  /* file tree */
+  .filetree{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 20px;font-family:"Consolas","Courier New",monospace;font-size:12px;line-height:2;}
+  .filetree .dir{color:var(--accent);font-weight:700;}
+  .filetree .file{color:var(--text);}
+  .filetree .comment{color:var(--muted);}
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 20px;}
+  th{background:var(--surface2);text-align:left;padding:8px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--border);}
+  td{padding:8px 12px;border:1px solid var(--border);vertical-align:top;color:var(--text);}
+  td code{background:var(--surface2);padding:1px 5px;border-radius:3px;font-size:11px;font-family:"Consolas","Courier New",monospace;color:var(--accent);}
+  tr:nth-child(even) td{background:var(--surface);}
+  /* code */
+  pre{background:#1f2328;color:#e6edf3;border-radius:8px;padding:16px 18px;font-size:12px;font-family:"Consolas","Courier New",monospace;line-height:1.7;overflow-x:auto;margin:8px 0 16px;}
+  pre .kw{color:#ff7b72;}
+  pre .str{color:#a5d6ff;}
+  pre .cm{color:#8b949e;}
+  pre .fn{color:#d2a8ff;}
+  pre .prop{color:#79c0ff;}
+  /* callouts */
+  .callout{border-radius:8px;padding:12px 16px;margin:12px 0;font-size:13px;display:flex;gap:10px;align-items:flex-start;border:1px solid;}
+  .callout.info{background:#eff6ff;border-color:#bfdbfe;color:#1e3a5f;}
+  .callout.warn{background:var(--amber-bg);border-color:#fed7aa;color:#7c3500;}
+  .callout.ok{background:var(--green-bg);border-color:#b7dfcc;color:#14532d;}
+  .callout.purple{background:#f5f3ff;border-color:#ddd6fe;color:#3b0764;}
+  .callout-ico{font-size:15px;flex-shrink:0;margin-top:1px;}
+  .callout strong{color:inherit;}
+  /* db schema */
+  .db-domain{margin-bottom:24px;}
+  .db-domain-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:5px 12px;border-radius:4px;display:inline-block;margin-bottom:10px;}
+  .db-domain-title.fin{background:#eff6ff;color:#1e40af;}
+  .db-domain-title.health{background:var(--green-bg);color:var(--green);}
+  .db-domain-title.ins{background:var(--amber-bg);color:var(--amber);}
+  /* access cards */
+  .access-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:10px 0 20px;}
+  .access-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px;}
+  .access-card-num{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:6px;}
+  .access-card-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;}
+  .access-card-desc{font-size:12px;color:var(--muted);line-height:1.5;}
+  .access-card code{background:var(--surface2);padding:1px 5px;border-radius:3px;font-size:11px;font-family:"Consolas","Courier New",monospace;color:var(--accent);}
+  /* route pills */
+  .method{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;margin-right:5px;}
+  .get{background:#238636;color:#fff;}
+  .post{background:#1f6feb;color:#fff;}
+  /* contract schema */
+  .schema-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin:10px 0 16px;font-size:12px;}
+  .schema-row{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--border);}
+  .schema-row:last-child{border-bottom:none;}
+  .schema-key{font-family:"Consolas","Courier New",monospace;color:var(--accent);font-size:11px;min-width:180px;flex-shrink:0;}
+  .schema-val{color:var(--muted);line-height:1.5;}
+  footer{text-align:center;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding:18px 0 0;margin-top:40px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-logo">IBM Consulting Advantage</span>
+  <div class="topbar-sep"></div>
+  <span class="topbar-title">AI Report Builder — Technical Documentation</span>
+  <span class="topbar-badge">v3.0</span>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="hero-title">AI Report Builder</div>
+    <div class="hero-sub">A 3-agent agentic pipeline built on IBM ICA (IBM Consulting Advantage). Users describe a report in plain English → <strong>Agent 1</strong> generates a visual mock blueprint (KPIs, charts, layout — no DB access) → human approves or corrects → <strong>Agent 2</strong> generates schema-aware SQL queries, field mappings, and a <strong>UI Layout Contract</strong> → the browser executes all SQL queries locally → <strong>Agent 3</strong> acts as a pure data injector, binding pre-executed results into the approved layout slots and rendering the final report.</div>
+    <div class="hero-meta">
+      <span class="tag">Node.js</span>
+      <span class="tag">ICA A2A Protocol</span>
+      <span class="tag">JSON-RPC 2.0</span>
+      <span class="tag">SQLite</span>
+      <span class="tag green">3 Agents</span>
+      <span class="tag amber">Human-in-the-Loop</span>
+      <span class="tag purple">UI Layout Contract</span>
+    </div>
+  </div>
+
+  <h2><span class="ico">🏗</span> Architecture Overview</h2>
+
+  <div class="flow">
+    <div class="flow-row"><div class="flow-box blue" style="width:100%"><strong>Browser — index.html (UI)</strong><span>Single-page dark-theme app. 4 screens. All agent calls go through the local proxy to avoid CORS. Renders the final live report directly from layout contract + SQL results.</span></div></div>
+    <div class="flow-arrow">↕ HTTP (localhost:3000)</div>
+    <div class="flow-row"><div class="flow-box purple" style="width:100%"><strong>Node.js Proxy — server.js</strong><span>Routes: /api/agent (Agent 1), /api/agent2 (Agent 2), /api/agent3 (Agent 3), /api/db/tables, /api/db/query. Adds Bearer auth. 5-min timeout.</span></div></div>
+    <div class="flow-arrow">↕ HTTPS + Bearer token</div>
+    <div class="flow-cols">
+      <div class="flow-box green"><strong>Agent 1 — ICA A2A</strong><span>Report Preview &amp; Approval Agent_b735<br/>Generates mock blueprint + visual preview</span></div>
+      <div class="flow-box amber"><strong>Agent 2 — ICA A2A</strong><span>Report Blueprint Generator Agent_9675<br/>SQL queries + UI Layout Contract</span></div>
+      <div class="flow-box teal"><strong>Agent 3 — ICA A2A</strong><span>Live Report Generator Agent<br/>Binds SQL results into approved layout</span></div>
+    </div>
+    <div class="flow-arrow">↑ reads (read-only)</div>
+    <div class="flow-row"><div class="flow-box" style="width:100%"><strong>SQLite Database — db/report.db</strong><span>8 tables loaded from XLSX + CSV mock data files. SQL is executed locally by the proxy before Agent 3 is called.</span></div></div>
+  </div>
+
+  <h2><span class="ico">🔄</span> 4-Step User Pipeline</h2>
+
+  <div class="pipeline">
+    <div class="pipe-step">
+      <div class="pipe-step-num">Step 1</div>
+      <div class="pipe-step-title">Describe Report</div>
+      <div class="pipe-step-sub">User types a plain-text report requirement or picks an example chip. Any domain — Finance, Healthcare, Insurance, Sales, etc.</div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-step-num">Step 2</div>
+      <div class="pipe-step-title">Review Mock</div>
+      <div class="pipe-step-sub">Agent 1 returns a mock visual blueprint. User can approve, reply to clarify, or request corrections — iterate as many times as needed.</div>
+    </div>
+    <div class="pipe-step green">
+      <div class="pipe-step-num">Step 3</div>
+      <div class="pipe-step-title">Blueprint Ready</div>
+      <div class="pipe-step-sub">User approves → Agent 2 receives the approved blueprint + DB schema → returns SQL queries, field mappings, and the UI Layout Contract.</div>
+    </div>
+    <div class="pipe-step purple">
+      <div class="pipe-step-num">Step 4</div>
+      <div class="pipe-step-title">Live Report</div>
+      <div class="pipe-step-sub">SQL runs locally. Agent 3 receives the Layout Contract + pre-executed results → binds data into approved slots → final report rendered.</div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="callout-ico">ℹ</span>
+    <div><strong>Human-in-the-Loop at Step 2:</strong> The user can correct the mock as many times as needed before approving. Each correction is sent to Agent 1 on the same session ID. The full correction history is shown in the UI. The user can also reply to clarification questions Agent 1 asks.</div>
+  </div>
+
+  <h2><span class="ico">🤖</span> The 3 Agents</h2>
+
+  <table>
+    <thead><tr><th>Agent</th><th>ICA Name</th><th>Role</th><th>Proxy Route</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Agent 1</strong></td>
+        <td><code>Report Preview and Approval Agent_b735</code></td>
+        <td>
+          <strong>Persona: Business Analyst / Report Designer.</strong> Receives the user's plain-English request and generates a visual mock blueprint — KPI tile definitions, chart types (bar, line, pie), table layouts, section headings, and suggested metrics — using placeholder values only. <strong>No database queries are run at this stage.</strong> Handles the human-in-the-loop correction loop; the pipeline only advances on explicit human approval. Supports iterative editing — user can correct and resubmit as many times as needed.
+        </td>
+        <td><code>/api/agent</code></td>
+      </tr>
+      <tr>
+        <td><strong>Agent 2</strong></td>
+        <td><code>Report Blueprint Generator Agent_9675</code></td>
+        <td>
+          <strong>Persona: Data Engineer / SQL Specialist.</strong> Receives the approved blueprint and the live database schema (fetched via <code>/api/db/tables</code>). Generates optimized, schema-aware SQL SELECT queries — one per report section or visualisation. Produces a <strong>data contract</strong> mapping each query's output columns to the exact KPI, chart, or table slot. Also returns the <strong>UI Layout Contract</strong> — the immutable structural source of truth for the final render. Only SELECT statements are permitted; schema awareness prevents column-not-found errors at runtime.
+        </td>
+        <td><code>/api/agent2</code></td>
+      </tr>
+      <tr>
+        <td><strong>Agent 3</strong></td>
+        <td><code>Live Report Generator Agent</code></td>
+        <td>
+          <strong>Persona: BI Developer / Data Injector.</strong> <strong>Agent 3 does not execute SQL.</strong> Before Agent 3 is called, the browser runs all SQL queries from the Agent 2 data contract against <code>/api/db/query</code>, classifies the rows into KPI / chart / table buckets, and assembles pre-built component objects from the live results. Agent 3 receives these pre-executed results alongside the UI Layout Contract and the pre-built components. Its role is purely data injection — binding real values into the approved layout slots without redesigning, reordering, or dropping any component. If Agent 3 is unreachable (404 / 5xx), <code>buildLocalReport()</code> renders the dashboard from the local SQL results automatically. Any gaps in Agent 3's output are gap-filled from the pre-built components before rendering.
+        </td>
+        <td><code>/api/agent3</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2><span class="ico">📐</span> UI Layout Contract</h2>
+
+  <div class="callout purple">
+    <span class="callout-ico">✦</span>
+    <div><strong>Key concept:</strong> The UI Layout Contract is the immutable structural description of the approved report. It is built by <code>buildLayoutContract()</code> from Agent 1 + Agent 2 outputs and travels untouched to Agent 3. Agent 3 never redesigns or reorders — it only binds SQL data into the pre-described slots.</div>
+  </div>
+
+  <h3>Top-level structure</h3>
+  <div class="schema-box">
+    <div class="schema-row"><span class="schema-key">reportInfo</span><span class="schema-val">Report title, subtitle, theme — taken from the approved mock</span></div>
+    <div class="schema-row"><span class="schema-key">dashboardStructure</span><span class="schema-val">Total rows, 12-column grid, named sections (KPI Metrics, Charts, Data Tables), container hierarchy</span></div>
+    <div class="schema-row"><span class="schema-key">components[]</span><span class="schema-val">Ordered array of every component in display order. This is what Agent 3 and the renderer iterate.</span></div>
+  </div>
+
+  <h3>Component types and their visualizationConfig</h3>
+  <table>
+    <thead><tr><th>Type</th><th>Row</th><th>visualizationConfig fields</th></tr></thead>
+    <tbody>
+      <tr><td><code>Header</code></td><td>Row 1</td><td><code>subtitle, theme</code></td></tr>
+      <tr><td><code>FilterRow</code></td><td>Row 2</td><td><code>filters: [{ name, type, default }]</code> — always includes Date Range first</td></tr>
+      <tr><td><code>KPICard</code></td><td>Row 3</td><td><code>title, value, comparison, showTrend, showSparkline</code></td></tr>
+      <tr><td><code>PieChart</code></td><td>Row 4+</td><td><code>chartType:"pie", legendPosition:"right", showLabels, showTooltip, showPercentage</code></td></tr>
+      <tr><td><code>BarChart</code></td><td>Row 4+</td><td><code>chartType:"bar", xAxis, yAxis, showValues, showTooltip</code></td></tr>
+      <tr><td><code>LineChart</code></td><td>Row 4+</td><td><code>chartType:"line", xAxis, yAxis, showMarkers, showArea</code></td></tr>
+      <tr><td><code>AreaChart</code></td><td>Row 4+</td><td><code>chartType:"area", xAxis, yAxis, showMarkers</code></td></tr>
+      <tr><td><code>Table</code></td><td>Last rows</td><td><code>columns:["Date","Merchant",...], sortable:true, pagination:true, pageSize:20</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Every component also carries</h3>
+  <table>
+    <thead><tr><th>Field</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td><code>"kpi_1"</code>, <code>"chart_2"</code>, <code>"table_1"</code></td></tr>
+      <tr><td><code>position</code></td><td><code>{ row: 4, column: 1, columnSpan: 6, rowSpan: 2 }</code></td></tr>
+      <tr><td><code>size</code></td><td><code>{ width: 6, height: 4 }</code> — 12-col grid units</td></tr>
+      <tr><td><code>dataBinding</code></td><td><code>{ metric: "transaction_amount", dimension: "category", aggregation: "SUM", query: "spend_by_category" }</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Fixed display order</h3>
+  <pre><span class="cm">// components[] is always in this order — renderer iterates top-to-bottom:</span>
+Header  →  FilterRow  →  KPICard(s)  →  Chart(s)  →  Table(s)  →  Summary</pre>
+
+  <h3>Agent 2 layout_contract merge</h3>
+  <p>When Agent 2 returns a <code>layout_contract</code> key in its JSON output, it is deep-merged with the locally-built contract. Agent 2 wins on <code>title</code>, <code>dataBinding</code>, <code>visualizationConfig</code>, <code>position</code>, and <code>size</code>. The local contract fills any gaps and prevents components from being dropped.</p>
+
+  <h2><span class="ico">🔁</span> End-to-End Data Flow</h2>
+
+  <div class="flow">
+    <div class="flow-row"><div class="flow-box blue" style="width:100%"><strong>1. User submits prompt</strong><span>New sessionId generated. Original prompt stored in state. Sent to Agent 1 with a mandatory "generate now" directive prepended.</span></div></div>
+    <div class="flow-arrow">↓ POST /api/agent → Agent 1</div>
+    <div class="flow-row"><div class="flow-box green" style="width:100%"><strong>2. Agent 1 returns mock blueprint</strong><span>Markdown text + optional image URL. Rendered in the preview frame. User corrects (same sessionId, iteration++) or approves.</span></div></div>
+    <div class="flow-arrow">↓ User clicks Approve → POST /api/agent2</div>
+    <div class="flow-row"><div class="flow-box amber" style="width:100%"><strong>3. Agent 2 receives: approved blueprint text + live DB schema + layout contract schema instructions</strong><span>Returns: SQL queries, field mappings, data contract, and optionally a layout_contract JSON block. buildLayoutContract() merges both sources into the immutable UI Layout Contract stored in state.layoutContract.</span></div></div>
+    <div class="flow-arrow">↓ User clicks Generate Live Report</div>
+    <div class="flow-row"><div class="flow-box blue" style="width:100%"><strong>4. Browser executes all SQL queries (BEFORE calling Agent 3)</strong><span>index.html runs every SQL query from Agent 2's data contract against <code>/api/db/query</code> (SELECT-only). Results classified into KPI (single-row aggregates), chart (multi-row, 1 label + numeric cols), and table (everything else) buckets. Pre-built KPI, chart, and table component objects assembled from live rows. Date/status params resolved from live DB. Wide-join queries capped at 50 rows.</span></div></div>
+    <div class="flow-arrow">↓ POST /api/agent3 → Agent 3 — pre-executed results + Layout Contract + pre-built components sent inline in prompt</div>
+    <div class="flow-row"><div class="flow-box teal" style="width:100%"><strong>5. Agent 3 receives: UI Layout Contract + pre-executed SQL results + pre-built components</strong><span>Agent 3 does NOT execute SQL — it is a DATA INJECTOR only. Binds pre-executed real values into the approved layout contract slots. Preserves component order and chart types exactly. Returns REPORT_GENERATED JSON. If unreachable, buildLocalReport() renders the fallback automatically — no blank screen.</span></div></div>
+    <div class="flow-arrow">↓ renderAgent3Output() in browser</div>
+    <div class="flow-row"><div class="flow-box purple" style="width:100%"><strong>6. Browser renders final live report from contract components[]</strong><span>Iterates components[] in display order. For each component, finds best-matching live data by query name or title. Chart type enforced from visualizationConfig. Falls back to fingerprint path if contract has no components (legacy sessions).</span></div></div>
+  </div>
+
+  <h2><span class="ico">💾</span> Client State Object</h2>
+
+  <table>
+    <thead><tr><th>Field</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>sessionId</code></td><td>Shared across Agent 1 iterations. Prefixed "a2-" for Agent 2, "a3-" for Agent 3 calls.</td></tr>
+      <tr><td><code>iteration</code></td><td>Starts at 1. Increments on each correction to Agent 1.</td></tr>
+      <tr><td><code>originalPrompt</code></td><td>User's first input. Sent to Agent 2 and Agent 3 as primary context.</td></tr>
+      <tr><td><code>corrections[]</code></td><td>Array of correction texts + iteration numbers. Shown in history panel.</td></tr>
+      <tr><td><code>blueprintJson</code></td><td>Parsed JSON from Agent 1's approved response. Falls back to full markdown text as <code>_raw</code>.</td></tr>
+      <tr><td><code>agent1Blueprint</code></td><td>Structured object with title, domain, sections, KPIs, vizList, and theme parsed from Agent 1 output.</td></tr>
+      <tr><td><code>agent2Output</code></td><td>Full Agent 2 response — queries, fieldMappings, dataContract, filters.</td></tr>
+      <tr><td><code>layoutContract</code></td><td><strong>The UI Layout Contract.</strong> Built by <code>buildLayoutContract()</code>. Contains reportInfo, dashboardStructure, and components[]. Primary source of truth for the final render.</td></tr>
+      <tr><td><code>approvedLayoutFingerprint</code></td><td>Legacy flat slot arrays (kpiCount, chartSlots, tableSlots). Used as fallback render path when layoutContract has no components.</td></tr>
+      <tr><td><code>approvedMockHtml</code></td><td>innerHTML of the preview frame at approval time. Used by the fingerprint builder to extract KPI labels and chart types.</td></tr>
+      <tr><td><code>liveQueryResults</code></td><td>Map of queryName → {rows, count}. Populated locally before Agent 3 is called.</td></tr>
+      <tr><td><code>supplementalNames</code></td><td>Set of auto-generated query names to skip during chart/table rendering.</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="ico">📁</span> File Structure</h2>
+
+  <div class="filetree">
+    <div><span class="dir">ai-report-builder/</span></div>
+    <div>  <span class="file">index.html</span>        <span class="comment">← Main UI (dark theme, 4 screens, 3-agent pipeline)</span></div>
+    <div>  <span class="file">server.js</span>         <span class="comment">← Node.js proxy + DB routes (restart after changes)</span></div>
+    <div>  <span class="file">config.js</span>         <span class="comment">← ICA credentials — EDIT THIS FILE ONLY</span></div>
+    <div>  <span class="file">package.json</span>      <span class="comment">← npm deps: better-sqlite3, xlsx</span></div>
+    <div>  <span class="dir">db/</span></div>
+    <div>    <span class="file">setup.js</span>        <span class="comment">← Builds report.db from XLSX + CSV sources</span></div>
+    <div>    <span class="file">inspect.js</span>      <span class="comment">← CLI: dumps all table schemas + sample rows</span></div>
+    <div>    <span class="file">report.db</span>       <span class="comment">← SQLite database (auto-created on first run)</span></div>
+    <div> </div>
+    <div><span class="dir">MOCK data/</span></div>
+    <div>  <span class="file">finance_mock_data_enhanced.xlsx</span>   <span class="comment">← TRANSACTION, CUSTOMER</span></div>
+    <div>  <span class="file">healthcare_mock_data_enhanced.xlsx</span>  <span class="comment">← PATIENT, DOCTOR, APPOINTMENT, BILL, LAB_RESULT</span></div>
+    <div>  <span class="file">insurance_mock_data.csv</span>           <span class="comment">← INSURANCE_CLAIMS</span></div>
+  </div>
+
+  <h2><span class="ico">⚙️</span> Configuration — config.js</h2>
+
+  <table>
+    <thead><tr><th>Key</th><th>Value / Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>agent1Id</code> / <code>a2aEndpoint</code></td><td>UUID + A2A endpoint for <strong>Report Preview and Approval Agent_b735</strong></td></tr>
+      <tr><td><code>agent2Id</code> / <code>agent2Endpoint</code></td><td>UUID + A2A endpoint for <strong>Report Blueprint Generator Agent_9675</strong></td></tr>
+      <tr><td><code>agent3Id</code> / <code>agent3Endpoint</code></td><td>UUID + A2A endpoint for <strong>Live Report Generator Agent</strong></td></tr>
+      <tr><td><code>clineApiKey</code></td><td>ICA API key in format <code>7:xxx:&lt;team-id&gt;:&lt;key-id&gt;:&lt;secret&gt;</code>. Used as <code>Bearer</code> token for all three agents.</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="ico">📡</span> Server API Routes</h2>
+
+  <table>
+    <thead><tr><th>Route</th><th>Method</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>/api/agent</code></td><td><span class="method post">POST</span></td><td>Forward message to Agent 1. Body: <code>{ sessionId, message: { content } }</code></td></tr>
+      <tr><td><code>/api/agent2</code></td><td><span class="method post">POST</span></td><td>Forward approved blueprint + schema to Agent 2. Same body shape.</td></tr>
+      <tr><td><code>/api/agent3</code></td><td><span class="method post">POST</span></td><td>Forward layout contract + pre-executed SQL results to Agent 3. Same body shape.</td></tr>
+      <tr><td><code>/api/db/tables</code></td><td><span class="method get">GET</span></td><td>Returns all 8 table names, column schemas, row counts, and 3 sample rows each.</td></tr>
+      <tr><td><code>/api/db/query</code></td><td><span class="method post">POST</span></td><td>Run a SQL SELECT. Body: <code>{ "sql": "SELECT * FROM TRANSACTION" }</code>. Only SELECT allowed.</td></tr>
+      <tr><td><code>/</code></td><td><span class="method get">GET</span></td><td>Serves index.html and static assets.</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="ico">🔌</span> ICA A2A Protocol</h2>
+
+  <p>Every agent call uses <strong>JSON-RPC 2.0</strong> over HTTPS POST. The same request format works for all three agents.</p>
+
+  <h3>Request format</h3>
+  <pre>{
+  <span class="prop">"jsonrpc"</span>: <span class="str">"2.0"</span>,
+  <span class="prop">"id"</span>:      <span class="str">"session-1234567890"</span>,
+  <span class="prop">"method"</span>:  <span class="str">"message/send"</span>,
+  <span class="prop">"params"</span>: {
+    <span class="prop">"id"</span>: <span class="str">"session-1234567890"</span>,
+    <span class="prop">"message"</span>: {
+      <span class="prop">"role"</span>:      <span class="str">"user"</span>,
+      <span class="prop">"messageId"</span>: <span class="str">"session-1234567890-msg"</span>,
+      <span class="prop">"parts"</span>: [{ <span class="prop">"kind"</span>: <span class="str">"text"</span>, <span class="prop">"text"</span>: <span class="str">"your message here"</span> }]
+    }
+  }
+}</pre>
+
+  <h3>Response path</h3>
+  <pre>response.<span class="prop">output</span>.<span class="prop">result</span>.<span class="prop">message</span>.<span class="prop">parts</span>[0].<span class="prop">text</span>
+<span class="cm">// All three agents return text at this path</span></pre>
+
+  <h3>Session IDs</h3>
+  <table>
+    <thead><tr><th>Agent</th><th>Session ID format</th></tr></thead>
+    <tbody>
+      <tr><td>Agent 1</td><td><code>session-{timestamp}</code> — shared across all correction iterations</td></tr>
+      <tr><td>Agent 2</td><td><code>a2-session-{timestamp}</code> — new session per approval</td></tr>
+      <tr><td>Agent 3</td><td><code>a3-session-{timestamp}</code> — new session per live report generation</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="ico">🗄</span> Database Schema — report.db</h2>
+
+  <div class="db-domain">
+    <div class="db-domain-title fin">Finance — finance_mock_data_enhanced.xlsx</div>
+    <table>
+      <thead><tr><th>Table</th><th>Rows</th><th>Columns</th></tr></thead>
+      <tbody>
+        <tr><td><code>TRANSACTION</code></td><td>20</td><td>TransactionID, CustomerID, CustomerName, Date, Category, Amount, PaymentMethod, Merchant, Status, Currency, Branch, AccountType, TransactionType, Description</td></tr>
+        <tr><td><code>CUSTOMER</code></td><td>10</td><td>CustomerID, CustomerName</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="db-domain">
+    <div class="db-domain-title health">Healthcare — healthcare_mock_data_enhanced.xlsx</div>
+    <table>
+      <thead><tr><th>Table</th><th>Rows</th><th>Columns</th></tr></thead>
+      <tbody>
+        <tr><td><code>PATIENT</code></td><td>5</td><td>PatientID, PatientName, Gender, Age, City, Phone, BloodGroup, RegistrationDate</td></tr>
+        <tr><td><code>DOCTOR</code></td><td>5</td><td>DoctorID, DoctorName, Specialization, Department, ExperienceYears</td></tr>
+        <tr><td><code>APPOINTMENT</code></td><td>5</td><td>AppointmentID, PatientID, DoctorID, AppointmentDate, Status, ConsultationFee</td></tr>
+        <tr><td><code>BILL</code></td><td>5</td><td>BillID, AppointmentID, PatientID, BillDate, BillAmount, PaymentStatus, PaymentMethod</td></tr>
+        <tr><td><code>LAB_RESULT</code></td><td>5</td><td>LabResultID, PatientID, TestName, Result, TestDate, Status</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="db-domain">
+    <div class="db-domain-title ins">Insurance — insurance_mock_data.csv</div>
+    <table>
+      <thead><tr><th>Table</th><th>Rows</th><th>Columns</th></tr></thead>
+      <tbody>
+        <tr><td><code>INSURANCE_CLAIMS</code></td><td>20</td><td>ClaimID, PolicyID, CustomerName, PolicyType, ClaimDate, ClaimAmount, Status</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2><span class="ico">🔍</span> Accessing the Database</h2>
+
+  <div class="access-grid">
+    <div class="access-card">
+      <div class="access-card-num">Option 1 — GUI</div>
+      <div class="access-card-title">DB Browser for SQLite</div>
+      <div class="access-card-desc">Download from <strong>sqlitebrowser.org</strong>. Open via File → Open Database → <code>ai-report-builder/db/report.db</code>. Browse Data tab for visual exploration.</div>
+    </div>
+    <div class="access-card">
+      <div class="access-card-num">Option 2 — VS Code</div>
+      <div class="access-card-title">SQLite Viewer Extension</div>
+      <div class="access-card-desc">Install <strong>"SQLite Viewer"</strong> by Florian Klampfer. Click <code>report.db</code> in the file explorer — opens as an interactive table viewer with no extra setup.</div>
+    </div>
+    <div class="access-card">
+      <div class="access-card-num">Option 3 — CLI Script</div>
+      <div class="access-card-title">node db/inspect.js</div>
+      <div class="access-card-desc">Run from inside <code>ai-report-builder/</code>. Prints all 8 table schemas, column names, row counts, and a sample row for each table.</div>
+    </div>
+    <div class="access-card">
+      <div class="access-card-num">Option 4 — HTTP API</div>
+      <div class="access-card-title">Live REST Endpoints</div>
+      <div class="access-card-desc">While server is running: <code>GET /api/db/tables</code> in the browser, or <code>POST /api/db/query</code> with <code>{"sql":"SELECT * FROM TRANSACTION"}</code> from Postman or curl.</div>
+    </div>
+  </div>
+
+  <h2><span class="ico">🚀</span> Setup &amp; Run</h2>
+
+  <h3>1. Install dependencies (first time only)</h3>
+  <pre>cmd /c <span class="str">"cd ai-report-builder &amp;&amp; npm install"</span></pre>
+
+  <h3>2. Verify config.js has all 3 agent UUIDs + endpoints</h3>
+  <pre><span class="cm">// config.js — all three agents must be configured:</span>
+agent1Id / a2aEndpoint     <span class="cm">// Report Preview and Approval Agent_b735</span>
+agent2Id / agent2Endpoint  <span class="cm">// Report Blueprint Generator Agent_9675</span>
+agent3Id / agent3Endpoint  <span class="cm">// Live Report Generator Agent</span>
+clineApiKey                <span class="cm">// Same Bearer key works for all three</span></pre>
+
+  <h3>3. Build the database (first time or after data changes)</h3>
+  <pre>cmd /c <span class="str">"cd ai-report-builder &amp;&amp; node db/setup.js"</span>
+<span class="cm"># Creates 8 tables: TRANSACTION(20), CUSTOMER(10),</span>
+<span class="cm"># PATIENT/DOCTOR/APPOINTMENT/BILL/LAB_RESULT(5 each),</span>
+<span class="cm"># INSURANCE_CLAIMS(20)</span></pre>
+
+  <h3>4. Start the server</h3>
+  <pre>cmd /c <span class="str">"cd ai-report-builder &amp;&amp; node server.js"</span>
+<span class="cm"># Server starts at http://localhost:3000</span>
+<span class="cm"># DB auto-builds if report.db is missing</span>
+<span class="cm"># Restart required after changes to server.js or config.js</span></pre>
+
+  <h3>5. Open the app</h3>
+  <pre>http://localhost:3000</pre>
+
+  <div class="callout ok">
+    <span class="callout-ico">✅</span>
+    <div><strong>Confirmed working:</strong> ICA A2A calls return HTTP 200 with real mock blueprint images hosted on IBM Cloud Object Storage. The Bearer + Cline key format is the only auth that works — Basic, ZenApiKey, and MCP Gateway all return 403.</div>
+  </div>
+
+  <h2><span class="ico">⚠</span> Troubleshooting</h2>
+
+  <h3>MAPPING_INCOMPLETE from Agent 2</h3>
+  <div class="callout warn">
+    <span class="callout-ico">⚠</span>
+    <div><strong>Symptom:</strong> Agent 2 returns <code>{"status":"MAPPING_INCOMPLETE",...}</code> with messages like "Blueprint is empty" or "No report sections were defined."<br/><strong>Cause:</strong> Agent 1's APPROVE response is markdown, not JSON. The code falls back to sending the full raw text to Agent 2, which usually resolves it. If it persists, the DB domain does not match the request.</div>
+  </div>
+  <div class="callout info">
+    <span class="callout-ico">ℹ</span>
+    <div><strong>Domain mismatch:</strong> The database only contains <strong>Finance</strong>, <strong>Healthcare</strong>, and <strong>Insurance</strong> tables. Prompts for unrelated domains (HR, e-commerce, logistics) will cause Agent 2 to report mapping errors.</div>
+  </div>
+
+  <h3>Agent 3 returns FAILED or empty report</h3>
+  <div class="callout info">
+    <span class="callout-ico">ℹ</span>
+    <div>The browser renders a fallback report directly from the pre-executed SQL results. The final report is always displayed — Agent 3's output is supplemental. Check the Raw JSON panel on the live report screen to inspect what Agent 3 returned.</div>
+  </div>
+
+  <h3>DS6010 timeout errors</h3>
+  <div class="callout warn">
+    <span class="callout-ico">⚠</span>
+    <div>ICA agents occasionally time out under load. The proxy has a 5-minute timeout. Click <strong>Try Again</strong> in the UI — DS6010 errors are usually transient.</div>
+  </div>
+
+</div>
+
+<footer>Made with IBM Bob &nbsp;·&nbsp; IBM Consulting Advantage — AI Report Builder</footer>
+
+</body>
+</html>
